@@ -2248,57 +2248,153 @@
     const dp = DEPOSIT_META[b.deposit_status] || { label: b.deposit_status, badge: 'badge-gray' };
     const bizObj = (state.activeBusiness && state.activeBusiness.id === b.business_id ? state.activeBusiness : null) || state.adminData.business || {};
     const bizPhone = b.business_whatsapp || bizObj.phone_whatsapp || '';
-    const bizAddr = b.business_address || bizObj.address || b.business_city || bizObj.city || '';
+    const bizAddr = b.business_address || bizObj.address || '';
+    const bizCity = b.business_city || bizObj.city || '';
+    const fullAddr = [bizAddr, bizCity].filter(Boolean).join(', ');
+    const bizHours = bizObj.operating_hours || '';
     const bizLogo = b.business_logo_url || bizObj.logo_url || '';
+    const bizBankName = b.bank_name || bizObj.bank_name || '';
+    const bizBankNo = b.bank_account_no || bizObj.bank_account_no || '';
+    const bizBankHolder = b.bank_account_name || bizObj.bank_account_name || b.business_name || '';
     const catIcon = (CATEGORY_META[b.category || bizObj.category] || { icon: 'building-2' }).icon;
     const issuedDate = formatDateTimeMY(b.created_at || new Date().toISOString());
 
+    const qty = Math.max(1, Number(b.quantity || 1));
+    const totalAmt = Number(b.total_amount || 0);
+    const unitPrice = totalAmt / qty;
+    const paidAmt = Number(b.deposit_paid || 0);
+    const balAmt = Number(b.balance_due || 0);
+    const isPaidFull = balAmt <= 0 && totalAmt > 0;
+    const isCancelled = b.status === 'dibatalkan';
+
+    const stampClass = isCancelled ? 'cancelled' : (isPaidFull ? 'paid' : (paidAmt > 0 ? 'partial' : 'pending'));
+    const stampText = isCancelled ? 'DIBATALKAN' : (isPaidFull ? 'LUNAS / DIBAYAR PENUH' : (paidAmt > 0 ? 'DEPOSIT DISAHKAN' : 'MENUNGGU PENGESAHAN'));
+
     const waText = encodeURIComponent(
-      `Salam ${b.business_name}, saya baru sahaja membuat tempahan:\nNo. Resit: *${receiptNo}*\nKod: *${b.booking_code}*\nPakej: ${b.service_name} (x${b.quantity})\nTarikh: ${formatDateMY(b.booking_date)} (${b.time_slot})\nNama: ${b.customer_name}\nDeposit Diperlukan: ${formatRM(b.deposit_required)}\nMohon pengesahan. Terima kasih!`
+      `Salam ${b.business_name}, ini maklumat resit tempahan saya:\nNo. Resit: *${receiptNo}*\nKod: *${b.booking_code}*\nPakej: ${b.service_name} (x${qty})\nTarikh: ${formatDateMY(b.booking_date)} (${b.time_slot})\nNama: ${b.customer_name}\nJumlah: ${formatRM(totalAmt)} | Dibayar: ${formatRM(paidAmt)} | Baki: ${formatRM(balAmt)}`
     );
     const waUrl = `https://wa.me/${normalizeMYPhone(bizPhone)}?text=${waText}`;
 
     const freshBanner = isFresh
       ? (b.status === 'menunggu'
-        ? `<div class="badge badge-amber mb-16" style="width:100%;justify-content:center;padding:10px;"><i data-lucide="clock"></i> Tempahan Diterima — Menunggu Pengesahan Admin</div>`
-        : `<div class="badge badge-green mb-16" style="width:100%;justify-content:center;padding:10px;"><i data-lucide="check-circle"></i> Tempahan Berjaya Disimpan Di Awan!</div>`)
+        ? `<div class="badge badge-amber mb-16 no-print" style="width:100%;justify-content:center;padding:10px;"><i data-lucide="clock"></i> Tempahan Diterima — Menunggu Pengesahan Admin</div>`
+        : `<div class="badge badge-green mb-16 no-print" style="width:100%;justify-content:center;padding:10px;"><i data-lucide="check-circle"></i> Tempahan Berjaya Disimpan Di Awan!</div>`)
       : '';
 
     $('receipt-modal-body').innerHTML = `
       ${freshBanner}
-      <div class="receipt-official-header">
-        <div class="receipt-brand-left">
-          <div class="receipt-biz-logo-wrap ${isValidLogoUrl(bizLogo) ? 'has-logo' : ''}">
-            ${renderLogoHtml(bizLogo, b.business_name, catIcon)}
+      <div class="pro-receipt-sheet">
+        <div class="pro-receipt-accent"></div>
+
+        <!-- LETTERHEAD -->
+        <div class="pro-rcpt-head">
+          <div class="pro-rcpt-company">
+            <div class="pro-rcpt-logo ${isValidLogoUrl(bizLogo) ? 'has-logo' : ''}">
+              ${renderLogoHtml(bizLogo, b.business_name, catIcon)}
+            </div>
+            <div class="pro-rcpt-company-meta">
+              <h2>${escapeHtml(b.business_name)}</h2>
+              ${fullAddr ? `<p>${escapeHtml(fullAddr)}</p>` : ''}
+              ${bizPhone ? `<p>Tel / WhatsApp: ${escapeHtml(bizPhone)}</p>` : ''}
+              ${bizHours ? `<p>Waktu Operasi: ${escapeHtml(bizHours)}</p>` : ''}
+            </div>
           </div>
-          <div class="receipt-brand-info">
-            <strong>${escapeHtml(b.business_name)}</strong>
-            ${bizAddr ? `<div class="small muted">${escapeHtml(bizAddr)}</div>` : ''}
-            ${bizPhone ? `<div class="small muted">Tel / WA: ${escapeHtml(bizPhone)}</div>` : ''}
+          <div class="pro-rcpt-docbox">
+            <div class="pro-rcpt-doc-title">RESIT RASMI</div>
+            <div class="pro-rcpt-doc-sub">OFFICIAL RECEIPT</div>
+            <table class="pro-rcpt-meta-tbl">
+              <tr><td>No. Resit</td><td><strong>${escapeHtml(receiptNo)}</strong></td></tr>
+              <tr><td>Kod Tempahan</td><td>${escapeHtml(b.booking_code)}</td></tr>
+              <tr><td>Tarikh</td><td>${escapeHtml(issuedDate)}</td></tr>
+            </table>
           </div>
         </div>
-        <div class="receipt-no-pill">
-          <small>NO. RESIT</small>
-          <strong>${escapeHtml(receiptNo)}</strong>
-          <span>${escapeHtml(issuedDate)}</span>
+
+        <!-- CUSTOMER & APPOINTMENT DETAILS -->
+        <div class="pro-rcpt-info-grid">
+          <div class="pro-rcpt-info-box">
+            <div class="pro-rcpt-sec-label">DITERIMA DARIPADA (PELANGGAN)</div>
+            <div class="pro-rcpt-cust-name">${escapeHtml(b.customer_name)}</div>
+            <div class="pro-rcpt-line">No. WhatsApp: <strong>${escapeHtml(b.customer_phone)}</strong></div>
+            ${b.customer_email ? `<div class="pro-rcpt-line">Emel: ${escapeHtml(b.customer_email)}</div>` : ''}
+          </div>
+          <div class="pro-rcpt-info-box">
+            <div class="pro-rcpt-sec-label">BUTIRAN TEMUJANJI</div>
+            <div class="pro-rcpt-line">Tarikh: <strong>${formatDateMY(b.booking_date)}</strong></div>
+            <div class="pro-rcpt-line">Slot Masa: <strong>${escapeHtml(b.time_slot)}</strong></div>
+            <div class="pro-rcpt-line">Status: <strong>${escapeHtml(st.label)}</strong> • ${escapeHtml(dp.label)}</div>
+          </div>
+        </div>
+
+        <!-- LINE ITEM TABLE -->
+        <table class="pro-rcpt-items">
+          <thead>
+            <tr>
+              <th style="width:42px;text-align:center;">Bil</th>
+              <th>Perkhidmatan / Keterangan</th>
+              <th style="width:82px;text-align:center;">Kuantiti</th>
+              <th style="width:118px;text-align:right;">Harga Seunit</th>
+              <th style="width:118px;text-align:right;">Jumlah</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="text-align:center;">1</td>
+              <td>
+                <div class="pro-item-name">${escapeHtml(b.service_name)}</div>
+                <div class="pro-item-sub">Temujanji pada ${formatDateMY(b.booking_date)}, ${escapeHtml(b.time_slot)}</div>
+                ${b.notes ? `<div class="pro-item-note">Catatan: ${escapeHtml(b.notes)}</div>` : ''}
+              </td>
+              <td style="text-align:center;" class="tabular">${qty} ${escapeHtml(b.unit_type || 'sesi')}</td>
+              <td style="text-align:right;" class="tabular">${formatRM(unitPrice)}</td>
+              <td style="text-align:right;font-weight:700;" class="tabular">${formatRM(totalAmt)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- SUMMARY & STAMP -->
+        <div class="pro-rcpt-bottom-grid">
+          <div class="pro-rcpt-left-col">
+            <div class="pro-rcpt-stamp ${stampClass}">
+              <span>${stampText}</span>
+            </div>
+            ${balAmt > 0 && bizBankNo ? `
+              <div class="pro-rcpt-bank-note">
+                <div class="pro-rcpt-sec-label">MAKLUMAT BAYARAN BAKI</div>
+                <div><strong>${escapeHtml(bizBankName)}</strong> • ${escapeHtml(bizBankNo)}</div>
+                <div>a/n ${escapeHtml(bizBankHolder)}</div>
+              </div>` : ''}
+          </div>
+
+          <div class="pro-rcpt-totals">
+            <div class="pro-tot-row">
+              <span>Jumlah Keseluruhan</span>
+              <strong class="tabular">${formatRM(totalAmt)}</strong>
+            </div>
+            <div class="pro-tot-row">
+              <span>Deposit Diperlukan</span>
+              <span class="tabular">${formatRM(b.deposit_required)}</span>
+            </div>
+            <div class="pro-tot-row paid-row">
+              <span>Telah Dibayar (Disahkan)</span>
+              <strong class="tabular">${formatRM(paidAmt)}</strong>
+            </div>
+            <div class="pro-tot-row grand-row">
+              <span>BAKI PERLU DIBAYAR</span>
+              <strong class="tabular">${formatRM(balAmt)}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- OFFICIAL FOOTER -->
+        <div class="pro-rcpt-footer">
+          <p><strong>Terima kasih kerana berurusan dengan ${escapeHtml(b.business_name)}.</strong></p>
+          <p>Resit ini dijana secara elektronik oleh sistem tempahan rasmi. Tiada tandatangan fizikal diperlukan.</p>
         </div>
       </div>
-      <div class="summary-receipt-box">
-        <div class="summary-row"><span>No. Resit Rasmi</span><strong style="font-family:monospace;">${escapeHtml(receiptNo)}</strong></div>
-        <div class="summary-row"><span>Kod Tempahan</span><strong style="font-family:monospace;">${escapeHtml(b.booking_code)}</strong></div>
-        <div class="summary-row"><span>Status Tempahan</span><span class="badge ${st.badge}">${st.label}</span></div>
-        <div class="summary-row"><span>Status Deposit</span><span class="badge ${dp.badge}">${dp.label}</span></div>
-        <div class="summary-row"><span>Pelanggan</span><strong>${escapeHtml(b.customer_name)}</strong></div>
-        <div class="summary-row"><span>No. WhatsApp</span><strong>${escapeHtml(b.customer_phone)}</strong></div>
-        <div class="summary-row"><span>Perkhidmatan</span><strong>${escapeHtml(b.service_name)} (x${b.quantity})</strong></div>
-        <div class="summary-row"><span>Tarikh &amp; Masa</span><strong>${formatDateMY(b.booking_date)} • ${escapeHtml(b.time_slot)}</strong></div>
-        <div class="summary-row total"><span>Jumlah Keseluruhan</span><span>${formatRM(b.total_amount)}</span></div>
-        <div class="summary-row"><span>Deposit Diperlukan</span><strong>${formatRM(b.deposit_required)}</strong></div>
-        <div class="summary-row"><span class="text-green">Telah Dibayar (Sah)</span><strong class="text-green">${formatRM(b.deposit_paid)}</strong></div>
-        <div class="summary-row"><span class="text-crimson">Baki Semasa Hadir</span><strong class="text-crimson">${formatRM(b.balance_due)}</strong></div>
-      </div>
+
       <div class="bk-btn-row mt-16 no-print" style="justify-content:space-between;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="window.print()"><i data-lucide="printer"></i> Cetak Resit</button>
+        <button type="button" class="btn btn-gradient btn-sm" onclick="window.print()"><i data-lucide="printer"></i> Cetak / Simpan PDF</button>
         <a class="btn btn-wa-green btn-sm" href="${waUrl}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> Hantar ke WhatsApp ${escapeHtml(b.business_name)}</a>
       </div>
     `;
