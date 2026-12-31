@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Tempahan Perniagaan</title>
+  <meta name="description" content="Sistem tempahan dalam talian eksklusif untuk perniagaan anda — jadual masa nyata, rekod deposit & peringatan WhatsApp." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="global-loader" class="global-loader hidden">
+    <div class="loader-card">
+      <div class="loader-spinner"></div>
+      <p id="loader-text">Menyegerak data awan...</p>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="#utama" class="brand" id="brand-home-btn">
+        <span class="brand-mark" id="brand-mark-slot" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none">
+            <circle cx="18" cy="18" r="18" fill="url(#berfestBrandGrad)" />
+            <path d="M11 14.5C11 12.567 12.567 11 14.5 11H21.5C23.433 11 25 12.567 25 14.5V22.5C25 24.433 23.433 26 21.5 26H14.5C12.567 26 11 24.433 11 22.5V14.5Z" stroke="#111827" stroke-width="2.2"/>
+            <path d="M15 9.5V12.5M21 9.5V12.5M14.5 18.5L17 21L22 16" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="berfestBrandGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#FFD43B"/>
+                <stop offset="0.52" stop-color="#FBA229"/>
+                <stop offset="1" stop-color="#F36F21"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <span class="brand-name" id="brand-title-text">TempahPro</span>
+          <span class="brand-sub" id="brand-sub-text">Sistem Tempahan Perniagaan</span>
+        </div>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navigasi Utama"></nav>
+      <div class="header-actions" id="header-actions"></div>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
+        <i data-lucide="menu"></i>
+      </button>
+    </div>
+
+    <div class="mobile-drawer hidden" id="mobile-drawer">
+      <div class="mobile-drawer-nav" id="mobile-drawer-nav"></div>
+      <div class="mobile-drawer-actions" id="mobile-drawer-actions"></div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: PORTAL PELANGGAN (EKSKLUSIF 1 PERNIAGAAN SAHAJA)  -->
+  <!-- ========================================================= -->
+  <main id="customer-portal" class="portal-wrapper">
+
+    <!-- SECTION A: SKRIN MASUK PEMILIK / PENYEDIAAN 1 PERNIAGAAN (HANYA BILA TIADA ?biz=) -->
+    <section id="sec-portal-entry" class="customer-section active">
+      <div class="berfest-hero single-entry-hero">
+        <svg class="hero-wave-bg" viewBox="0 0 1440 460" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="heroWaveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFD43B"/>
+              <stop offset="50%" stop-color="#FBA229"/>
+              <stop offset="100%" stop-color="#EA580C"/>
+            </linearGradient>
+            <linearGradient id="heroWaveLight" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#FFE082" stop-opacity="0.38"/>
+              <stop offset="100%" stop-color="#F36F21" stop-opacity="0.14"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,0 L1440,0 L1440,320 C1230,430 980,255 680,350 C410,435 190,395 0,305 Z" fill="url(#heroWaveGrad)"/>
+          <path d="M0,260 C280,360 540,220 860,310 C1120,382 1300,320 1440,265 L1440,410 C1200,455 960,320 660,395 C380,465 180,425 0,355 Z" fill="url(#heroWaveLight)"/>
+        </svg>
+
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="hero-pill">
+              <span class="pulse-dot"></span>
+              <span>Sistem Tempahan Eksklusif • 1 Perniagaan 1 Portal</span>
+            </div>
+            <h1>Portal Tempahan Khusus Untuk Perniagaan Anda Sahaja</h1>
+            <p class="hero-lead">
+              Setiap perniagaan mempunyai halaman tempahan, logo, pakej dan log masuk pelanggan yang terasing sepenuhnya. Pelanggan hanya melihat dan menempah perkhidmatan perniagaan anda — tiada senarai kedai pesaing.
+            </p>
+            <div id="entry-not-found-alert" class="entry-alert hidden mb-16">
+              <i data-lucide="alert-triangle"></i>
+              <span id="entry-not-found-text">Pautan perniagaan tidak dijumpai atau tidak aktif.</span>
+            </div>
+            <div class="hero-cta-row">
+              <button class="btn btn-white btn-lg" id="entry-btn-login">
+                <i data-lucide="log-in"></i>
+                <span>Log Masuk (Admin / Pelanggan)</span>
+              </button>
+              <button class="btn btn-glass btn-lg" id="entry-btn-reg-biz">
+                <i data-lucide="building-2"></i>
+                <span>Daftar Perniagaan Baharu</span>
+              </button>
+            </div>
+            <div class="hero-trust-strip">
+              <div class="trust-item"><i data-lucide="lock"></i><span>Pelanggan Terasing Mengikut Kedai</span></div>
+              <div class="trust-item"><i data-lucide="image"></i><span>Logo &amp; Jenama Sendiri</span></div>
+              <div class="trust-item"><i data-lucide="cloud-check"></i><span>Data Segerak Awan</span></div>
+            </div>
+          </div>
+
+          <div class="hero-showcase">
+            <div class="berfest-float-card main-float">
+              <div class="float-card-head">
+                <div>
+                  <span class="micro-label">ALIRAN 1 PERNIAGAAN</span>
+                  <h3>Cara Sistem Berfungsi</h3>
+                </div>
+                <span class="cloud-badge"><i data-lucide="shield-check"></i> Terasing</span>
+              </div>
+
+              <div class="entry-flow-list">
+                <div class="entry-flow-item">
+                  <span class="entry-flow-num">1</span>
+                  <div>
+                    <strong>Daftar 1 Perniagaan (Admin)</strong>
+                    <p class="small muted">Tetapkan nama kedai, logo, senarai pakej &amp; akaun bank deposit anda.</p>
+                  </div>
+                </div>
+                <div class="entry-flow-item">
+                  <span class="entry-flow-num">2</span>
+                  <div>
+                    <strong>Kongsikan Pautan Khas Perniagaan</strong>
+                    <p class="small muted">Beri pautan kedai anda (`?biz=nama-kedai`) kepada pelanggan atau tetapkan terus dalam `js/config.js`.</p>
+                  </div>
+                </div>
+                <div class="entry-flow-item">
+                  <span class="entry-flow-num">3</span>
+                  <div>
+                    <strong>Pelanggan Log Masuk &amp; Tempah</strong>
+                    <p class="small muted">Pelanggan daftar &amp; log masuk khusus sebagai pelanggan perniagaan anda sahaja — terus lihat pakej, slot kosong &amp; rekod tempahan mereka.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION B: HALAMAN TEMPAHAN KHUSUS 1 PERNIAGAAN (COMPACT INTERACTIVE 3-STEP STUDIO) -->
+    <section id="sec-business-booking" class="customer-section hidden">
+      <div class="container biz-studio-shell">
+        <!-- COMPACT GLASSMORPHIC BUSINESS BANNER -->
+        <div class="biz-compact-banner">
+          <div class="biz-banner-glow" aria-hidden="true"></div>
+          <div class="biz-banner-left">
+            <div class="biz-hero-logo" id="biz-view-logo"></div>
+            <div class="biz-banner-copy">
+              <div class="biz-banner-badges">
+                <span class="banner-pill" id="biz-view-cat-badge">KATEGORI</span>
+                <span class="banner-pill" id="biz-view-city-badge"><i data-lucide="map-pin"></i> Lokasi</span>
+              </div>
+              <h2 id="biz-view-name">Nama Perniagaan</h2>
+              <p id="biz-view-desc">Penerangan perniagaan berdaftar.</p>
+              <div class="biz-banner-meta">
+                <span><i data-lucide="clock"></i> <span id="biz-view-hours">-</span></span>
+                <span><i data-lucide="map-pin"></i> <span id="biz-view-address">-</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="biz-banner-actions">
+            <a class="btn btn-wa-green btn-sm" id="btn-biz-direct-wa" href="#" target="_blank" rel="noopener">
+              <i data-lucide="message-circle"></i>
+              <span>WhatsApp</span>
+            </a>
+            <button class="btn btn-glass btn-sm" id="btn-copy-biz-link">
+              <i data-lucide="share-2"></i>
+              <span>Kongsi</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPACT 2-COLUMN INTERACTIVE BOOKING WORKSPACE -->
+        <div class="biz-booking-workspace biz-studio-grid">
+          <!-- LEFT COLUMN: PILIH PAKEJ + AKAUN DEPOSIT PANTAS -->
+          <div class="biz-services-column">
+            <div class="card studio-card">
+              <div class="card-head-row compact-head">
+                <div>
+                  <h3>1. Pilih Pakej</h3>
+                  <p class="muted small">Klik pakej untuk lihat slot &amp; harga.</p>
+                </div>
+                <span class="badge badge-orange" id="biz-svc-count-badge">0 Pakej</span>
+              </div>
+              <div id="biz-services-list" class="biz-svc-select-list studio-svc-scroll"></div>
+            </div>
+
+            <div class="card studio-card studio-bank-card mt-12">
+              <div class="studio-bank-top">
+                <h4><i data-lucide="landmark" class="inline-icon orange"></i> Akaun Bayaran Deposit</h4>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-copy-bank-acc">
+                  <i data-lucide="copy"></i> <span>Salin Akaun</span>
+                </button>
+              </div>
+              <div id="biz-bank-details-box" class="bank-transfer-card compact-bank"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: INTERACTIVE 3-STEP BOOKING WIZARD -->
+          <div class="biz-form-column">
+            <div class="card studio-card studio-wizard-card">
+              <!-- Live Selected Package & Slot Summary Bar -->
+              <div class="studio-live-bar" id="direct-svc-summary">
+                Sila pilih perkhidmatan di sebelah kiri.
+              </div>
+
+              <!-- Interactive 3-Step Navigation Bar -->
+              <div class="studio-stepper" id="studio-stepper">
+                <div class="studio-stepper-track"><div class="studio-stepper-fill" id="studio-stepper-fill" style="width:33.33%"></div></div>
+                <button type="button" class="studio-step active" data-go-step="1">
+                  <span class="step-dot">1</span>
+                  <span class="step-lbl">Tarikh &amp; Masa</span>
+                </button>
+                <button type="button" class="studio-step" data-go-step="2">
+                  <span class="step-dot">2</span>
+                  <span class="step-lbl">Butiran Anda</span>
+                </button>
+                <button type="button" class="studio-step" data-go-step="3">
+                  <span class="step-dot">3</span>
+                  <span class="step-lbl">Deposit &amp; Sahkan</span>
+                </button>
+              </div>
+
+              <form id="direct-booking-form" class="studio-form" novalidate>
+                <!-- STEP 1: TARIKH & SLOT MASA -->
+                <div class="studio-step-pane active" id="bk-step-1">
+                  <div class="studio-section-row">
+                    <div>
+                      <label class="studio-label" id="dir-date-label" for="dir-date">Pilih Tarikh Temujanji</label>
+                    </div>
+                    <div class="studio-date-picker-inline">
+                      <span class="small muted">Tarikh lain:</span>
+                      <input type="date" id="dir-date" required />
+                    </div>
+                  </div>
+
+                  <!-- Interactive 7-Day Quick Date Strip -->
+                  <div class="quick-date-strip" id="dir-quick-dates"></div>
+
+                  <!-- Slot Masa + Kuantiti Stepper -->
+                  <div class="studio-slot-qty-row">
+                    <div class="studio-slot-head">
+                      <label class="studio-label">Pilih Slot Masa Tersedia</label>
+                      <span class="small muted" id="dir-slot-status">Memuatkan slot...</span>
+                    </div>
+                    <div class="qty-stepper-wrap">
+                      <span class="small muted" id="dir-qty-label">Sesi / Pax</span>
+                      <div class="qty-stepper">
+                        <button type="button" class="qty-btn" id="btn-qty-minus" aria-label="Kurangkan">−</button>
+                        <input type="number" id="dir-qty" min="1" max="14" value="1" required />
+                        <button type="button" class="qty-btn" id="btn-qty-plus" aria-label="Tambah">+</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="time-slots-grid compact-slots" id="dir-slots-grid"></div>
+
+                  <div class="studio-step-footer">
+                    <div class="studio-footer-price">
+                      <small id="biz-form-selected-badge">Temujanji</small>
+                      <strong class="tabular" id="step1-live-total">RM 0.00</strong>
+                    </div>
+                    <button type="button" class="btn btn-gradient" id="btn-step1-next">
+                      <span>Teruskan: Butiran Anda</span>
+                      <i data-lucide="arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- STEP 2: BUTIRAN PELANGGAN -->
+                <div class="studio-step-pane hidden" id="bk-step-2">
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="dir-cust-name">Nama Penuh Pelanggan</label>
+                      <input type="text" id="dir-cust-name" placeholder="Nama penuh anda" required />
+                    </div>
+                    <div class="form-group">
+                      <label for="dir-cust-phone">No. WhatsApp (Peringatan)</label>
+                      <input type="tel" id="dir-cust-phone" placeholder="01X-XXXXXXX" required />
+                    </div>
+                  </div>
+                  <div class="form-group mt-12">
+                    <label for="dir-cust-email">Alamat Emel</label>
+                    <input type="email" id="dir-cust-email" placeholder="emel@anda.com" required />
+                  </div>
+                  <div class="form-group mt-12">
+                    <label for="dir-notes" id="dir-notes-label">Catatan Khusus</label>
+                    <textarea id="dir-notes" rows="2" placeholder="Masukkan catatan tambahan..."></textarea>
+                  </div>
+
+                  <div class="studio-step-footer">
+                    <button type="button" class="btn btn-outline" id="btn-step2-prev">
+                      <i data-lucide="arrow-left"></i>
+                      <span>Kembali</span>
+                    </button>
+                    <button type="button" class="btn btn-gradient" id="btn-step2-next">
+                      <span>Teruskan: Deposit &amp; Sahkan</span>
+                      <i data-lucide="arrow-right"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- STEP 3: RINGKASAN, DEPOSIT & SAHKAN -->
+                <div class="studio-step-pane hidden" id="bk-step-3">
+                  <div class="studio-review-strip" id="step3-review-strip"></div>
+
+                  <div class="price-summary-pill mt-12">
+                    <div><small>Jumlah</small><strong class="tabular" id="dir-total">RM 0.00</strong></div>
+                    <div class="divider-v"></div>
+                    <div><small>Deposit Diperlukan</small><strong class="text-crimson tabular" id="dir-deposit">RM 0.00</strong></div>
+                    <div class="divider-v"></div>
+                    <div><small>Baki Hadir</small><strong class="tabular" id="dir-balance">RM 0.00</strong></div>
+                  </div>
+
+                  <div class="pay-toggle-row mt-12">
+                    <label class="pay-choice active" id="dir-pay-opt-now">
+                      <input type="radio" name="dir-pay-mode" value="now" checked />
+                      <div>
+                        <strong>Bayar Deposit Sekarang</strong>
+                        <small>Masukkan rujukan DuitNow / FPX</small>
+                      </div>
+                    </label>
+                    <label class="pay-choice" id="dir-pay-opt-later">
+                      <input type="radio" name="dir-pay-mode" value="later" />
+                      <div>
+                        <strong>Bayar Kemudian</strong>
+                        <small>Tempah slot &amp; muat naik resit nanti</small>
+                      </div>
+                    </label>
+                  </div>
+
+                  <div id="dir-pay-fields" class="form-row-3 mt-12">
+                    <div class="form-group">
+                      <label for="dir-pay-method">Kaedah</label>
+                      <select id="dir-pay-method" class="select-input full">
+                        <option value="DuitNow QR">DuitNow QR</option>
+                        <option value="Pindahan Bank / FPX">Pindahan Bank / FPX</option>
+                        <option value="Tunai">Tunai di Kaunter</option>
+                        <option value="Kad Debit/Kredit">Kad Debit/Kredit</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="dir-pay-amount">Amaun (RM)</label>
+                      <input type="number" step="0.01" min="1" id="dir-pay-amount" />
+                    </div>
+                    <div class="form-group">
+                      <label for="dir-pay-ref">No. Rujukan Bank (Opsyenal)</label>
+                      <input type="text" id="dir-pay-ref" placeholder="Auto jana jika kosong" />
+                    </div>
+                  </div>
+
+                  <p class="small muted mt-12" style="text-align:center;" id="dir-auth-hint">
+                    Tempahan akan disimpan di awan dan boleh dipantau dari mana-mana peranti.
+                  </p>
+
+                  <div class="studio-step-footer">
+                    <button type="button" class="btn btn-outline" id="btn-step3-prev">
+                      <i data-lucide="arrow-left"></i>
+                      <span>Kembali</span>
+                    </button>
+                    <button type="submit" class="btn btn-gradient" id="btn-submit-direct-booking">
+                      <i data-lucide="check-circle"></i>
+                      <span>Sahkan &amp; Hantar Tempahan</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION C: TEMPAHAN SAYA (CUSTOMER BOOKINGS) -->
+    <section id="sec-my-bookings" class="customer-section hidden">
+      <div class="page-wave-header">
+        <div class="container page-wave-inner">
+          <div>
+            <span class="section-kicker light">PORTAL PELANGGAN</span>
+            <h2>Tempahan &amp; Rekod Deposit Saya</h2>
+            <p id="my-bookings-subtitle">Pantau semua tempahan anda, hantar rujukan deposit atau cetak resit rasmi.</p>
+          </div>
+          <button class="btn btn-white" id="btn-new-booking-from-list">
+            <i data-lucide="calendar-plus"></i>
+            <span>Buat Tempahan Baharu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="container section-body">
+        <div class="kpi-grid kpi-4" id="customer-kpi-grid"></div>
+        <div class="filter-bar">
+          <div class="pill-tabs" id="customer-status-tabs">
+            <button class="pill-tab active" data-status="semua">Semua</button>
+            <button class="pill-tab" data-status="menunggu">Menunggu</button>
+            <button class="pill-tab" data-status="disahkan">Disahkan</button>
+            <button class="pill-tab" data-status="selesai">Selesai</button>
+            <button class="pill-tab" data-status="dibatalkan">Dibatalkan</button>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-refresh-my-bookings">
+            <i data-lucide="refresh-cw"></i>
+            <span>Segerak Awan</span>
+          </button>
+        </div>
+        <div id="my-bookings-list" class="bookings-card-list"></div>
+      </div>
+    </section>
+
+    <!-- SECTION D: KALENDAR PELANGGAN -->
+    <section id="sec-my-calendar" class="customer-section hidden">
+      <div class="page-wave-header">
+        <div class="container page-wave-inner">
+          <div>
+            <span class="section-kicker light">JADUAL TEMUJANJI</span>
+            <h2>Kalendar Tempahan Saya</h2>
+            <p id="my-calendar-subtitle">Lihat kesemua tarikh tempahan anda dalam satu kalendar.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="container section-body">
+        <div class="calendar-layout">
+          <div class="card calendar-card">
+            <div class="calendar-head">
+              <button class="icon-btn" id="cust-cal-prev"><i data-lucide="chevron-left"></i></button>
+              <h3 id="cust-cal-title">Disember 2026</h3>
+              <button class="icon-btn" id="cust-cal-next"><i data-lucide="chevron-right"></i></button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>Isn</span><span>Sel</span><span>Rab</span><span>Kha</span><span>Jum</span><span>Sab</span><span>Aha</span>
+            </div>
+            <div class="calendar-days" id="cust-cal-days"></div>
+          </div>
+
+          <div class="card calendar-side-card">
+            <div class="card-head-row">
+              <h3 id="cust-cal-selected-title">Jadual Hari Dipilih</h3>
+              <span class="badge badge-orange" id="cust-cal-selected-count">0</span>
+            </div>
+            <div id="cust-cal-day-list" class="day-agenda-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION E: PROFIL PELANGGAN -->
+    <section id="sec-my-profile" class="customer-section hidden">
+      <div class="page-wave-header">
+        <div class="container page-wave-inner">
+          <div>
+            <span class="section-kicker light">AKAUN PELANGGAN</span>
+            <h2>Profil Saya</h2>
+            <p>Kemaskini maklumat perhubungan anda untuk memudahkan urusan tempahan dan peringatan WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+      <div class="container section-body">
+        <div class="profile-grid">
+          <div class="card">
+            <div class="profile-avatar-banner">
+              <div class="avatar-xl" id="profile-avatar-initials">NA</div>
+              <div>
+                <h3 id="profile-display-name">Nama Pengguna</h3>
+                <p class="muted" id="profile-display-email">emel@contoh.my</p>
+                <span class="badge badge-gradient" id="profile-role-badge">Pelanggan Berdaftar</span>
+              </div>
+            </div>
+            <form id="profile-form" class="form-stack">
+              <div class="form-group">
+                <label for="prof-name">Nama Penuh</label>
+                <input type="text" id="prof-name" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-phone">No. WhatsApp / Telefon</label>
+                <input type="tel" id="prof-phone" required />
+              </div>
+              <div class="form-group">
+                <label for="prof-address">Alamat / Bandar</label>
+                <input type="text" id="prof-address" />
+              </div>
+              <button type="submit" class="btn btn-gradient">
+                <i data-lucide="save"></i>
+                <span>Simpan Profil</span>
+              </button>
+            </form>
+          </div>
+
+          <div class="card info-sync-card" id="profile-biz-card">
+            <div class="biz-card-logo" id="profile-biz-logo" style="margin-bottom:14px;"></div>
+            <span class="micro-label">AKAUN BERDAFTAR DI</span>
+            <h3 id="profile-biz-name">Perniagaan Anda</h3>
+            <p class="muted small mt-12 mb-16" id="profile-biz-meta">Maklumat lokasi dan waktu operasi perniagaan.</p>
+            <div class="bk-btn-row">
+              <button type="button" class="btn btn-gradient btn-sm" id="btn-profile-go-book">
+                <i data-lucide="calendar-plus"></i>
+                <span>Tempah Slot</span>
+              </button>
+              <a class="btn btn-wa-green btn-sm" id="btn-profile-biz-wa" href="#" target="_blank" rel="noopener">
+                <i data-lucide="message-circle"></i>
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: PORTAL ADMIN (PENGURUSAN PERNIAGAAN BERDAFTAR)    -->
+  <!-- ========================================================= -->
+  <main id="admin-portal" class="portal-wrapper hidden">
+    <div class="page-wave-header admin-wave">
+      <div class="container page-wave-inner">
+        <div class="admin-hero-brand-row">
+          <div class="biz-hero-logo admin-biz-logo" id="admin-active-biz-logo"></div>
+          <div>
+            <div class="bk-code-row">
+              <span class="section-kicker light">PANEL ADMIN PERNIAGAAN</span>
+              <span class="section-kicker light" id="admin-active-biz-cat">KATEGORI</span>
+            </div>
+            <h2 id="admin-page-title">Papan Pemuka Perniagaan</h2>
+            <p id="admin-page-subtitle">Urus jadual tempahan, sahkan bayaran deposit, hantar peringatan WhatsApp &amp; perkhidmatan perniagaan anda.</p>
+          </div>
+        </div>
+        <div class="header-btn-group">
+          <select id="admin-biz-switcher" class="select-input hidden" title="Tukar Perniagaan"></select>
+          <button class="btn btn-glass btn-sm" id="btn-admin-copy-link">
+            <i data-lucide="link"></i>
+            <span>Salin Pautan Pelanggan</span>
+          </button>
+          <button class="btn btn-white btn-sm" id="btn-admin-open-storefront">
+            <i data-lucide="external-link"></i>
+            <span>Pratonton Halaman</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="container admin-body">
+      <!-- ADMIN TAB 1: DASHBOARD -->
+      <section id="admin-sec-dashboard" class="admin-section active">
+        <div class="kpi-grid kpi-4" id="admin-kpi-grid"></div>
+
+        <div class="admin-charts-grid">
+          <div class="card chart-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Prestasi Perkhidmatan Perniagaan Anda</h3>
+                <p class="muted small">Nilai tempahan (RM) mengikut pakej dalam perniagaan ini</p>
+              </div>
+              <button class="btn btn-outline btn-xs" id="btn-admin-refresh"><i data-lucide="refresh-cw"></i> Segerak</button>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="admin-category-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="card berfest-analytics-card">
+            <div class="card-head-row">
+              <div>
+                <h3>Kadar Kutipan Deposit</h3>
+                <p class="muted small">Deposit disahkan berbanding jumlah deposit tempahan aktif</p>
+              </div>
+            </div>
+            <div class="berfest-donut-row vertical-mobile">
+              <div class="donut-wrap lg">
+                <svg viewBox="0 0 100 100" class="donut-svg">
+                  <defs>
+                    <linearGradient id="adminDonutGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#FDB813"/>
+                      <stop offset="50%" stop-color="#F36F21"/>
+                      <stop offset="100%" stop-color="#C9200C"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="50" cy="50" r="40" class="donut-track"/>
+                  <circle cx="50" cy="50" r="40" class="donut-fill" id="admin-donut-circle" stroke="url(#adminDonutGrad)" stroke-dasharray="251.2" stroke-dashoffset="60"/>
+                </svg>
+                <div class="donut-center">
+                  <strong id="admin-donut-pct">0%</strong>
+                  <span>Deposit</span>
+                </div>
+              </div>
+              <div class="donut-bars" id="admin-status-bars"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-action-grid">
+          <div class="card">
+            <div class="card-head-row">
+              <h3><i data-lucide="bell-ring" class="inline-icon orange"></i> Menunggu Pengesahan &amp; Semakan Deposit</h3>
+              <span class="badge badge-crimson" id="urgent-pending-count">0</span>
+            </div>
+            <div id="admin-urgent-list" class="urgent-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head-row">
+              <h3><i data-lucide="message-circle" class="inline-icon green"></i> Jadual Akan Datang (Peringatan WA)</h3>
+              <span class="badge badge-green" id="urgent-wa-count">0</span>
+            </div>
+            <div id="admin-upcoming-wa-list" class="urgent-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 2: JADUAL & TEMPAHAN -->
+      <section id="admin-sec-bookings" class="admin-section hidden">
+        <div class="card toolbar-card">
+          <div class="admin-filters-row">
+            <div class="search-box flex-1">
+              <i data-lucide="search"></i>
+              <input type="text" id="admin-booking-search" placeholder="Cari kod, nama pelanggan, telefon, pakej..." />
+            </div>
+            <select id="admin-filter-status" class="select-input">
+              <option value="semua">Semua Status</option>
+              <option value="menunggu">Menunggu</option>
+              <option value="disahkan">Disahkan</option>
+              <option value="sedang_berjalan">Sedang Berjalan</option>
+              <option value="selesai">Selesai</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+            <input type="date" id="admin-filter-date" class="select-input" />
+            <div class="view-toggle-group">
+              <button class="view-toggle active" id="btn-view-list" data-view="list"><i data-lucide="list"></i> Senarai</button>
+              <button class="view-toggle" id="btn-view-cal" data-view="calendar"><i data-lucide="calendar"></i> Kalendar</button>
+            </div>
+            <button class="btn btn-gradient btn-sm" id="btn-admin-add-booking">
+              <i data-lucide="plus"></i> Walk-In
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-bookings-list-wrap" class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Kod &amp; Tarikh</th>
+                  <th>Pelanggan</th>
+                  <th>Perkhidmatan</th>
+                  <th>Deposit &amp; Baki</th>
+                  <th>Status</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="admin-bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="admin-bookings-cal-wrap" class="calendar-layout hidden">
+          <div class="card calendar-card">
+            <div class="calendar-head">
+              <button class="icon-btn" id="admin-cal-prev"><i data-lucide="chevron-left"></i></button>
+              <h3 id="admin-cal-title">Disember 2026</h3>
+              <button class="icon-btn" id="admin-cal-next"><i data-lucide="chevron-right"></i></button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>Isn</span><span>Sel</span><span>Rab</span><span>Kha</span><span>Jum</span><span>Sab</span><span>Aha</span>
+            </div>
+            <div class="calendar-days" id="admin-cal-days"></div>
+          </div>
+          <div class="card calendar-side-card">
+            <div class="card-head-row">
+              <h3 id="admin-cal-selected-title">Jadual Harian</h3>
+              <span class="badge badge-orange" id="admin-cal-selected-count">0</span>
+            </div>
+            <div id="admin-cal-day-list" class="day-agenda-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 3: REKOD BAYARAN DEPOSIT -->
+      <section id="admin-sec-payments" class="admin-section hidden">
+        <div class="kpi-grid kpi-4" id="admin-payment-kpi-grid"></div>
+        <div class="card toolbar-card">
+          <div class="admin-filters-row">
+            <div class="pill-tabs" id="admin-payment-status-tabs">
+              <button class="pill-tab active" data-pstatus="semua">Semua Rekod</button>
+              <button class="pill-tab" data-pstatus="menunggu_semakan">Menunggu Semakan</button>
+              <button class="pill-tab" data-pstatus="disahkan">Disahkan</button>
+              <button class="pill-tab" data-pstatus="ditolak">Ditolak</button>
+            </div>
+            <div class="header-btn-group">
+              <button class="btn btn-outline btn-sm" id="btn-export-payments-csv"><i data-lucide="download"></i> Eksport CSV</button>
+              <button class="btn btn-gradient btn-sm" id="btn-open-record-payment"><i data-lucide="plus-circle"></i> Rekod Bayaran</button>
+            </div>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tarikh &amp; Kod</th>
+                  <th>Pelanggan &amp; Servis</th>
+                  <th>Jenis &amp; Kaedah</th>
+                  <th>No. Rujukan</th>
+                  <th>Amaun (RM)</th>
+                  <th>Status</th>
+                  <th>Pengesahan</th>
+                </tr>
+              </thead>
+              <tbody id="admin-payments-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 4: PERINGATAN WHATSAPP -->
+      <section id="admin-sec-whatsapp" class="admin-section hidden">
+        <div class="wa-studio-grid">
+          <div class="card">
+            <div class="card-head-row">
+              <div>
+                <h3>Penjana Peringatan WhatsApp Pintar</h3>
+                <p class="muted small">Mesej dijana automatik mengikut nama perniagaan &amp; butiran tempahan pelanggan.</p>
+              </div>
+              <span class="badge badge-green">WhatsApp Ready</span>
+            </div>
+            <div class="form-stack">
+              <div class="form-group">
+                <label for="wa-booking-select">1. Pilih Tempahan Pelanggan</label>
+                <select id="wa-booking-select" class="select-input full"></select>
+              </div>
+              <div class="form-group">
+                <label>2. Pilih Templat Mesej Pantas</label>
+                <div class="wa-template-pills" id="wa-template-pills">
+                  <button type="button" class="pill-tab active" data-tpl="pengesahan">Pengesahan Tempahan</button>
+                  <button type="button" class="pill-tab" data-tpl="peringatan_24j">Peringatan 24 Jam</button>
+                  <button type="button" class="pill-tab" data-tpl="deposit">Peringatan Deposit</button>
+                  <button type="button" class="pill-tab" data-tpl="terima_kasih">Terima Kasih</button>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="wa-message-editor">3. Sunting Mesej</label>
+                <textarea id="wa-message-editor" rows="9"></textarea>
+              </div>
+              <div class="wa-action-bar">
+                <button type="button" class="btn btn-outline" id="btn-wa-copy"><i data-lucide="copy"></i> Salin Teks</button>
+                <button type="button" class="btn btn-wa-green" id="btn-wa-send-now"><i data-lucide="send"></i> Hantar WhatsApp &amp; Rekod Log</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wa-phone-stage">
+            <div class="phone-wave-backdrop"></div>
+            <div class="phone-mockup">
+              <div class="phone-notch"></div>
+              <div class="wa-phone-header">
+                <div class="wa-avatar" id="wa-preview-avatar">TP</div>
+                <div>
+                  <strong id="wa-preview-name">Pelanggan</strong>
+                  <small id="wa-preview-phone">01X-XXXXXXX • WhatsApp</small>
+                </div>
+              </div>
+              <div class="wa-chat-canvas">
+                <div class="wa-date-chip">Hari Ini</div>
+                <div class="wa-bubble" id="wa-preview-bubble">Pilih tempahan untuk pratonton mesej WhatsApp.</div>
+              </div>
+              <div class="wa-phone-input-bar">
+                <span>Taip mesej...</span>
+                <span class="wa-send-dot"><i data-lucide="send"></i></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card table-card mt-24">
+          <div class="card-head-row">
+            <div>
+              <h3>Sejarah Log Peringatan WhatsApp</h3>
+              <p class="muted small">Direkodkan di awan bagi perniagaan ini.</p>
+            </div>
+            <span class="badge badge-orange" id="wa-log-count-badge">0 Rekod</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Masa Hantar</th>
+                  <th>Kod Tempahan</th>
+                  <th>Penerima</th>
+                  <th>Templat</th>
+                  <th>Mesej</th>
+                </tr>
+              </thead>
+              <tbody id="admin-wa-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN TAB 5: PERKHIDMATAN PERNIAGAAN INI -->
+      <section id="admin-sec-services" class="admin-section hidden">
+        <div class="card toolbar-card">
+          <div class="admin-filters-row">
+            <div>
+              <h3 id="admin-services-heading">Senarai Pakej &amp; Perkhidmatan</h3>
+              <p class="muted small">Hanya pakej di bawah dipaparkan pada halaman tempahan perniagaan anda.</p>
+            </div>
+            <button class="btn btn-gradient btn-sm" id="btn-add-service">
+              <i data-lucide="plus"></i> Tambah Perkhidmatan
+            </button>
+          </div>
+        </div>
+        <div class="admin-services-grid" id="admin-services-grid"></div>
+      </section>
+
+      <!-- ADMIN TAB 6: PROFIL PERNIAGAAN & PAUTAN KHAS -->
+      <section id="admin-sec-settings" class="admin-section hidden">
+        <div class="settings-two-col">
+          <div class="card">
+            <h3>Profil Perniagaan &amp; Akaun Bank Deposit</h3>
+            <p class="muted small mb-16">Perubahan yang disimpan akan serta-merta dikemaskini pada halaman tempahan pelanggan anda di semua peranti.</p>
+            <form id="admin-business-form" class="form-stack">
+              <div class="logo-upload-card">
+                <div class="logo-preview-box" id="set-logo-preview"></div>
+                <div class="logo-upload-info">
+                  <label class="logo-upload-title" for="set-logo-file">Logo Perniagaan</label>
+                  <p class="muted small">Muat naik logo (PNG, JPG atau WebP). Logo akan dipaparkan di direktori pelanggan, halaman tempahan khas &amp; resit digital.</p>
+                  <div class="logo-upload-actions">
+                    <input type="file" id="set-logo-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                    <input type="hidden" id="set-logo-data" />
+                    <button type="button" class="btn btn-outline btn-sm" id="btn-set-logo-upload">
+                      <i data-lucide="image-plus"></i> <span>Muat Naik Logo</span>
+                    </button>
+                    <button type="button" class="btn btn-danger-outline btn-sm hidden" id="btn-set-logo-remove">
+                      <i data-lucide="trash-2"></i> <span>Buang Logo</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-biz-name">Nama Perniagaan</label>
+                  <input type="text" id="set-biz-name" required />
+                </div>
+                <div class="form-group">
+                  <label for="set-biz-cat">Kategori Perniagaan</label>
+                  <select id="set-biz-cat" class="select-input full">
+                    <option value="salon">Salon Rambut</option>
+                    <option value="kecantikan">Pusat Kecantikan &amp; Spa</option>
+                    <option value="bengkel">Bengkel Kenderaan</option>
+                    <option value="homestay">Homestay &amp; Villa</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="set-tagline">Slogan Ringkas</label>
+                <input type="text" id="set-tagline" />
+              </div>
+              <div class="form-group">
+                <label for="set-desc">Penerangan Perniagaan</label>
+                <textarea id="set-desc" rows="2"></textarea>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-city">Bandar / Kawasan</label>
+                  <input type="text" id="set-city" placeholder="Cth: Bandar Baru Bangi" />
+                </div>
+                <div class="form-group">
+                  <label for="set-wa">No. WhatsApp Perniagaan</label>
+                  <input type="text" id="set-wa" required />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-address">Alamat Penuh</label>
+                  <input type="text" id="set-address" />
+                </div>
+                <div class="form-group">
+                  <label for="set-hours">Waktu Operasi</label>
+                  <input type="text" id="set-hours" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-bank-name">Nama Bank Deposit</label>
+                  <input type="text" id="set-bank-name" />
+                </div>
+                <div class="form-group">
+                  <label for="set-bank-no">No. Akaun Bank</label>
+                  <input type="text" id="set-bank-no" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="set-bank-holder">Penama Akaun</label>
+                  <input type="text" id="set-bank-holder" />
+                </div>
+                <div class="form-group">
+                  <label for="set-duitnow">ID DuitNow QR</label>
+                  <input type="text" id="set-duitnow" />
+                </div>
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="set-biz-active" checked />
+                <span>Aktifkan halaman tempahan pelanggan untuk perniagaan ini</span>
+              </label>
+              <button type="submit" class="btn btn-gradient">
+                <i data-lucide="save"></i> Simpan Profil Perniagaan
+              </button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="cat-medallion sm"><i data-lucide="share-2"></i></div>
+            <h3>Pautan Eksklusif Pelanggan</h3>
+            <p class="muted small mb-16">Kongsikan pautan ini di bio Instagram, TikTok, Facebook atau WhatsApp. Pelanggan yang membuka pautan ini <strong>hanya melihat &amp; log masuk untuk perniagaan anda sahaja</strong>.</p>
+            <div class="share-link-box" id="admin-share-link-preview">-</div>
+            <div class="bk-btn-row mt-16">
+              <button type="button" class="btn btn-gradient btn-sm" id="btn-settings-copy-link"><i data-lucide="copy"></i> Salin Pautan</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-settings-preview-biz"><i data-lucide="external-link"></i> Pratonton Halaman</button>
+            </div>
+            <div class="config-hint-box mt-24">
+              <span class="micro-label">KUNCI FAIL KEPADA 1 PERNIAGAAN INI (OPSYENAL)</span>
+              <p class="small muted">Jika anda mahu <code>index.html</code> dibuka terus kepada perniagaan ini tanpa <code>?biz=</code>, tetapkan baris ini dalam <code>js/config.js</code>:</p>
+              <div class="share-link-box mt-12" id="admin-config-slug-preview">businessSlug: ''</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong id="footer-brand-title">TempahPro — Sistem Tempahan Perniagaan</strong>
+        <p class="muted small" id="footer-brand-sub">Portal Tempahan Dalam Talian Rasmi</p>
+      </div>
+      <div class="footer-right">
+        <span class="cloud-pill-sm"><i data-lucide="database"></i> Data Segerak Awan</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- MODALS                                                    -->
+  <!-- ========================================================= -->
+
+  <!-- MODAL 1: AUTH (SCOPED TO SINGLE BUSINESS OR OWNER SETUP) -->
+  <div class="modal-backdrop hidden" id="modal-auth">
+    <div class="modal-card modal-lg">
+      <div class="modal-wave-top">
+        <button class="modal-close-light" data-close-modal="modal-auth" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <div class="auth-modal-brand-row">
+          <div class="biz-card-logo hidden" id="auth-modal-logo"></div>
+          <div>
+            <span class="section-kicker light" id="auth-modal-kicker">AKSES AWAN</span>
+            <h3 id="auth-modal-title">Log Masuk Akaun Anda</h3>
+            <p id="auth-modal-desc">Log masuk atau daftar akaun pelanggan untuk membuat tempahan.</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs" id="auth-tabs-wrap">
+          <button type="button" class="auth-tab active" id="auth-tab-login" data-auth-mode="login">Log Masuk</button>
+          <button type="button" class="auth-tab" id="auth-tab-reg-cust" data-auth-mode="register-customer">Daftar Pelanggan</button>
+          <button type="button" class="auth-tab" id="auth-tab-reg-biz" data-auth-mode="register-business">Daftar Perniagaan (Admin)</button>
+        </div>
+
+        <!-- TAB 1: LOGIN -->
+        <form id="form-login" class="form-stack">
+          <div class="form-group">
+            <label for="login-email">Alamat Emel</label>
+            <input type="email" id="login-email" placeholder="contoh@emel.com" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Kata Laluan</label>
+            <input type="password" id="login-password" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="log-in"></i>
+            <span>Log Masuk Sekarang</span>
+          </button>
+          <p class="small muted" id="login-scope-hint" style="text-align:center;">
+            Log masuk sebagai pelanggan atau pemilik perniagaan.
+          </p>
+        </form>
+
+        <!-- TAB 2: REGISTER CUSTOMER -->
+        <form id="form-register-customer" class="form-stack hidden">
+          <div class="form-group">
+            <label for="rc-name">Nama Penuh Pelanggan</label>
+            <input type="text" id="rc-name" placeholder="Contoh: Siti Nurhaliza binti Ahmad" required />
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="rc-email">Alamat Emel</label>
+              <input type="email" id="rc-email" placeholder="nama@emel.com" required />
+            </div>
+            <div class="form-group">
+              <label for="rc-phone">No. WhatsApp</label>
+              <input type="tel" id="rc-phone" placeholder="012-3456789" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rc-password">Kata Laluan (min. 6 aksara)</label>
+            <input type="password" id="rc-password" minlength="6" placeholder="Cipta kata laluan selamat" required />
+          </div>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="user-plus"></i>
+            <span>Daftar Akaun Pelanggan &amp; Teruskan</span>
+          </button>
+        </form>
+
+        <!-- TAB 3: REGISTER BUSINESS (ADMIN) -->
+        <form id="form-register-business" class="form-stack hidden">
+          <div class="form-divider-title" id="rb-owner-heading">A. Maklumat Akaun Pemilik (Admin)</div>
+          <div id="rb-owner-fields" class="form-stack">
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="rb-owner-name">Nama Pemilik</label>
+                <input type="text" id="rb-owner-name" placeholder="Cth: Ahmad Zaki" />
+              </div>
+              <div class="form-group">
+                <label for="rb-owner-email">Emel Log Masuk Admin</label>
+                <input type="email" id="rb-owner-email" placeholder="pemilik@kedai.com" />
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="rb-owner-phone">No. Telefon Pemilik</label>
+                <input type="tel" id="rb-owner-phone" placeholder="012-3456789" />
+              </div>
+              <div class="form-group">
+                <label for="rb-owner-pass">Kata Laluan (min. 6 aksara)</label>
+                <input type="password" id="rb-owner-pass" minlength="6" placeholder="Kata laluan Admin" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-divider-title">B. Maklumat Perniagaan Yang Didaftarkan</div>
+          <div class="logo-upload-card compact">
+            <div class="logo-preview-box sm" id="rb-logo-preview"></div>
+            <div class="logo-upload-info">
+              <label class="logo-upload-title" for="rb-logo-file">Logo Perniagaan (Opsyenal)</label>
+              <p class="muted small">PNG, JPG atau WebP — boleh ditambah atau ditukar bila-bila masa.</p>
+              <div class="logo-upload-actions">
+                <input type="file" id="rb-logo-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                <input type="hidden" id="rb-logo-data" />
+                <button type="button" class="btn btn-outline btn-xs" id="btn-rb-logo-upload">
+                  <i data-lucide="image-plus"></i> <span>Pilih Logo</span>
+                </button>
+                <button type="button" class="btn btn-danger-outline btn-xs hidden" id="btn-rb-logo-remove">
+                  <i data-lucide="trash-2"></i> <span>Buang</span>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="rb-biz-name">Nama Perniagaan</label>
+              <input type="text" id="rb-biz-name" placeholder="Cth: Salon Cantik Bella / Bengkel Ali" required />
+            </div>
+            <div class="form-group">
+              <label for="rb-biz-cat">Kategori Perniagaan</label>
+              <select id="rb-biz-cat" class="select-input full" required>
+                <option value="salon">Salon Rambut</option>
+                <option value="kecantikan">Pusat Kecantikan &amp; Spa</option>
+                <option value="bengkel">Bengkel Kenderaan</option>
+                <option value="homestay">Homestay &amp; Villa</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="rb-biz-city">Bandar / Negeri</label>
+              <input type="text" id="rb-biz-city" placeholder="Cth: Shah Alam" required />
+            </div>
+            <div class="form-group">
+              <label for="rb-biz-wa">No. WhatsApp Kedai</label>
+              <input type="tel" id="rb-biz-wa" placeholder="012-3456789" required />
+            </div>
+            <div class="form-group">
+              <label for="rb-biz-hours">Waktu Operasi</label>
+              <input type="text" id="rb-biz-hours" value="Isnin – Ahad, 9:00 PG – 9:00 MLM" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rb-biz-address">Alamat Perniagaan</label>
+            <input type="text" id="rb-biz-address" placeholder="No. 12, Jalan ..." />
+          </div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="rb-bank-name">Nama Bank (Deposit)</label>
+              <input type="text" id="rb-bank-name" value="Maybank Berhad" />
+            </div>
+            <div class="form-group">
+              <label for="rb-bank-no">No. Akaun Bank</label>
+              <input type="text" id="rb-bank-no" placeholder="5642 XXXX XXXX" />
+            </div>
+            <div class="form-group">
+              <label for="rb-duitnow">ID DuitNow QR</label>
+              <input type="text" id="rb-duitnow" placeholder="Opsyenal" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rb-biz-desc">Penerangan Ringkas Perniagaan</label>
+            <textarea id="rb-biz-desc" rows="2" placeholder="Terangkan kelebihan perniagaan anda kepada pelanggan..."></textarea>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="rb-starter-svc" checked />
+            <span>Sediakan 2 pakej perkhidmatan permulaan automatik (boleh sunting/tambah kemudian)</span>
+          </label>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="building-2"></i>
+            <span id="rb-submit-btn-text">Daftar Perniagaan &amp; Buka Panel Admin</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADMIN MANUAL / WALK-IN BOOKING (SCOPED TO ACTIVE BUSINESS ONLY) -->
+  <div class="modal-backdrop hidden" id="modal-walkin">
+    <div class="modal-card modal-md">
+      <div class="modal-wave-top compact">
+        <button class="modal-close-light" data-close-modal="modal-walkin" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <span class="section-kicker light">TEMPAHAN MANUAL / WALK-IN</span>
+        <h3 id="walkin-modal-title">Rekod Tempahan Baharu</h3>
+      </div>
+      <div class="modal-body">
+        <form id="form-walkin" class="form-stack">
+          <div class="form-group">
+            <label for="wk-service">Pilih Perkhidmatan Perniagaan Anda</label>
+            <select id="wk-service" class="select-input full" required></select>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="wk-date">Tarikh</label>
+              <input type="date" id="wk-date" required />
+            </div>
+            <div class="form-group">
+              <label for="wk-slot">Slot Masa</label>
+              <select id="wk-slot" class="select-input full"></select>
+            </div>
+            <div class="form-group">
+              <label for="wk-qty">Kuantiti</label>
+              <input type="number" id="wk-qty" min="1" max="14" value="1" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="wk-name">Nama Pelanggan</label>
+              <input type="text" id="wk-name" required />
+            </div>
+            <div class="form-group">
+              <label for="wk-phone">No. WhatsApp</label>
+              <input type="tel" id="wk-phone" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="wk-email">Emel (Opsyenal)</label>
+              <input type="email" id="wk-email" placeholder="walkin@pelanggan.my" />
+            </div>
+            <div class="form-group">
+              <label for="wk-deposit-amt">Deposit Diterima Sekarang (RM)</label>
+              <input type="number" step="0.01" min="0" id="wk-deposit-amt" value="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="wk-notes">Catatan</label>
+            <input type="text" id="wk-notes" placeholder="Catatan pelanggan / walk-in" />
+          </div>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="check-circle"></i> Simpan Tempahan Walk-In
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: SUBMIT / RECORD PAYMENT -->
+  <div class="modal-backdrop hidden" id="modal-payment">
+    <div class="modal-card modal-md">
+      <div class="modal-wave-top compact">
+        <button class="modal-close-light" data-close-modal="modal-payment" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <span class="section-kicker light">REKOD BAYARAN</span>
+        <h3 id="pay-modal-title">Bayar Baki Tempahan</h3>
+      </div>
+      <div class="modal-body">
+        <div id="pay-modal-bank-info" class="bank-transfer-card mb-16"></div>
+        <form id="form-payment" class="form-stack">
+          <input type="hidden" id="pay-booking-id" />
+          <input type="hidden" id="pay-mode-role" value="customer" />
+          <input type="hidden" id="pay-type" value="baki" />
+          <div class="form-group hidden" id="pay-booking-select-group">
+            <label for="pay-admin-booking-select">Pilih Tempahan</label>
+            <select id="pay-admin-booking-select" class="select-input full"></select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="pay-amount">Amaun Baki (RM)</label>
+              <input type="number" step="0.01" min="1" id="pay-amount" required />
+            </div>
+            <div class="form-group">
+              <label for="pay-method">Kaedah Bayaran</label>
+              <select id="pay-method" class="select-input full">
+                <option value="DuitNow QR">DuitNow QR</option>
+                <option value="Pindahan Bank / FPX">Pindahan Bank / FPX</option>
+                <option value="Tunai">Tunai</option>
+                <option value="Kad Debit/Kredit">Kad Debit/Kredit</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="pay-ref">No. Rujukan / Resit (Opsyenal)</label>
+              <input type="text" id="pay-ref" placeholder="Auto jana jika kosong" />
+            </div>
+            <div class="form-group">
+              <label for="pay-notes">Catatan (Opsyenal)</label>
+              <input type="text" id="pay-notes" placeholder="Contoh: Bayaran melalui DuitNow" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="check-circle-2"></i>
+            <span id="pay-submit-label">Hantar Rekod Bayaran</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: RESIT DIGITAL -->
+  <div class="modal-backdrop hidden" id="modal-receipt">
+    <div class="modal-card modal-md">
+      <div class="modal-wave-top compact">
+        <button class="modal-close-light" data-close-modal="modal-receipt" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <span class="section-kicker light">RESIT &amp; BUTIRAN TEMPAHAN</span>
+        <h3 id="rcpt-code-heading">TP-000000-XXXX</h3>
+      </div>
+      <div class="modal-body" id="receipt-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: EDIT / RESCHEDULE BOOKING -->
+  <div class="modal-backdrop hidden" id="modal-edit-booking">
+    <div class="modal-card modal-md">
+      <div class="modal-wave-top compact">
+        <button class="modal-close-light" data-close-modal="modal-edit-booking" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <span class="section-kicker light">KEMASKINI JADUAL</span>
+        <h3 id="edit-bk-title">Urus Jadual &amp; Status Tempahan</h3>
+      </div>
+      <div class="modal-body">
+        <form id="form-edit-booking" class="form-stack">
+          <input type="hidden" id="edit-bk-id" />
+          <input type="hidden" id="edit-bk-is-admin" value="0" />
+          <div class="form-group" id="edit-bk-status-group">
+            <label for="edit-bk-status">Status Tempahan</label>
+            <select id="edit-bk-status" class="select-input full">
+              <option value="menunggu">Menunggu Pengesahan</option>
+              <option value="disahkan">Disahkan</option>
+              <option value="sedang_berjalan">Sedang Berjalan</option>
+              <option value="selesai">Selesai</option>
+              <option value="dibatalkan">Dibatalkan</option>
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="edit-bk-date">Tarikh Baharu</label>
+              <input type="date" id="edit-bk-date" required />
+            </div>
+            <div class="form-group">
+              <label for="edit-bk-slot">Slot Masa</label>
+              <select id="edit-bk-slot" class="select-input full"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="edit-bk-notes" id="edit-bk-notes-label">Nota Admin</label>
+            <textarea id="edit-bk-notes" rows="3"></textarea>
+          </div>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="save"></i> Simpan Kemaskini
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ADMIN ADD / EDIT SERVICE (FOR OWNED BUSINESS ONLY) -->
+  <div class="modal-backdrop hidden" id="modal-service">
+    <div class="modal-card modal-md">
+      <div class="modal-wave-top compact">
+        <button class="modal-close-light" data-close-modal="modal-service" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <span class="section-kicker light">PAKEJ PERNIAGAAN ANDA</span>
+        <h3 id="svc-modal-title">Tambah Perkhidmatan Baharu</h3>
+      </div>
+      <div class="modal-body">
+        <form id="form-service" class="form-stack">
+          <input type="hidden" id="svc-id" />
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="svc-name">Nama Perkhidmatan / Unit</label>
+              <input type="text" id="svc-name" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-unit-type">Jenis Unit</label>
+              <select id="svc-unit-type" class="select-input full">
+                <option value="sesi">Mengikut Sesi / Slot</option>
+                <option value="malam">Mengikut Malam (Homestay)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="svc-desc">Penerangan Ringkas</label>
+            <textarea id="svc-desc" rows="2"></textarea>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="svc-price">Harga Penuh (RM)</label>
+              <input type="number" step="0.01" min="0" id="svc-price" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-deposit">Deposit (RM)</label>
+              <input type="number" step="0.01" min="0" id="svc-deposit" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-capacity">Kapasiti / Slot</label>
+              <input type="number" min="1" max="50" id="svc-capacity" value="2" required />
+            </div>
+          </div>
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="svc-duration">Tempoh</label>
+              <input type="text" id="svc-duration" placeholder="60 Minit / 1 Malam" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-staff">Staf / Unit</label>
+              <input type="text" id="svc-staff" placeholder="Bay 1 / Bilik Spa" required />
+            </div>
+            <div class="form-group">
+              <label for="svc-badge">Tag (Opsyenal)</label>
+              <input type="text" id="svc-badge" placeholder="Popular / VIP" />
+            </div>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="svc-active" checked />
+            <span>Aktifkan pakej ini di halaman tempahan pelanggan</span>
+          </label>
+          <button type="submit" class="btn btn-gradient full-width">
+            <i data-lucide="save"></i> Simpan Perkhidmatan
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
