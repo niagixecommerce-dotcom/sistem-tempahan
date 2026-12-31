@@ -691,6 +691,61 @@
         </div>
       </section>
 
+      <!-- ADMIN TAB 2B: PAPARAN KALENDAR TEMPAHAN KHUSUS -->
+      <section id="admin-sec-calendar" class="admin-section hidden">
+        <div class="card toolbar-card admin-cal-toolbar">
+          <div class="admin-cal-toolbar-left">
+            <div class="admin-cal-nav-group">
+              <button type="button" class="icon-btn" id="admin-main-cal-prev" title="Bulan Sebelum"><i data-lucide="chevron-left"></i></button>
+              <h3 id="admin-main-cal-title">Disember 2026</h3>
+              <button type="button" class="icon-btn" id="admin-main-cal-next" title="Bulan Seterusnya"><i data-lucide="chevron-right"></i></button>
+            </div>
+            <button type="button" class="btn btn-outline btn-xs" id="admin-main-cal-today">Hari Ini</button>
+            <button type="button" class="btn btn-outline btn-xs hidden" id="admin-main-cal-jump">Tempahan Terdekat →</button>
+          </div>
+          <div class="admin-cal-toolbar-right">
+            <div class="admin-cal-month-pills" id="admin-cal-month-stats"></div>
+            <select id="admin-cal-status-filter" class="select-input" style="padding:7px 12px;font-size:0.82rem;">
+              <option value="semua">Semua Status</option>
+              <option value="menunggu">Menunggu</option>
+              <option value="disahkan">Disahkan</option>
+              <option value="sedang_berjalan">Sedang Berjalan</option>
+              <option value="selesai">Selesai</option>
+            </select>
+            <button type="button" class="btn btn-gradient btn-sm" id="btn-cal-add-walkin">
+              <i data-lucide="plus"></i> Walk-In
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-cal-layout">
+          <div class="card admin-cal-board">
+            <div class="calendar-weekdays admin-cal-weekdays">
+              <span>Isn</span><span>Sel</span><span>Rab</span><span>Kha</span><span>Jum</span><span>Sab</span><span>Aha</span>
+            </div>
+            <div class="admin-cal-grid" id="admin-main-cal-days"></div>
+            <div class="admin-cal-legend">
+              <span><i class="st-dot menunggu"></i> Menunggu</span>
+              <span><i class="st-dot disahkan"></i> Disahkan</span>
+              <span><i class="st-dot sedang_berjalan"></i> Sedang Berjalan</span>
+              <span><i class="st-dot selesai"></i> Selesai</span>
+            </div>
+          </div>
+
+          <div class="card admin-cal-agenda">
+            <div class="card-head-row" style="margin-bottom:10px;">
+              <div>
+                <span class="micro-label">JADUAL HARIAN</span>
+                <h3 id="admin-main-cal-sel-title">Hari Ini</h3>
+              </div>
+              <span class="badge badge-orange" id="admin-main-cal-sel-count">0</span>
+            </div>
+            <div class="admin-cal-day-total" id="admin-main-cal-sel-total"></div>
+            <div id="admin-main-cal-day-list" class="day-agenda-list"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ADMIN TAB 3: REKOD BAYARAN DEPOSIT -->
       <section id="admin-sec-payments" class="admin-section hidden">
         <div class="kpi-grid kpi-4" id="admin-payment-kpi-grid"></div>

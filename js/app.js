@@ -566,7 +566,8 @@
     if (state.user && state.portalMode === 'admin' && isAdminOwner) {
       links = [
         { id: 'dashboard', label: 'Utama', icon: 'bar-chart-3' },
-        { id: 'bookings', label: 'Tempahan', icon: 'calendar-clock' },
+        { id: 'bookings', label: 'Tempahan', icon: 'clipboard-list' },
+        { id: 'calendar', label: 'Kalendar', icon: 'calendar-days' },
         { id: 'payments', label: 'Deposit', icon: 'wallet' },
         { id: 'whatsapp', label: 'WhatsApp', icon: 'message-circle' },
         { id: 'services', label: 'Servis', icon: 'layers' },
@@ -1833,6 +1834,7 @@
 
     if (state.adminTab === 'dashboard') renderAdminOverview();
     else if (state.adminTab === 'bookings') renderAdminBookingsTab();
+    else if (state.adminTab === 'calendar') renderAdminCalendarTab();
     else if (state.adminTab === 'payments') renderAdminPaymentsTab();
     else if (state.adminTab === 'whatsapp') renderAdminWhatsAppTab();
     else if (state.adminTab === 'services') renderAdminServicesTab();
@@ -1984,6 +1986,177 @@
     `).join('') || '<p class="muted small">Tiada jadual akan datang buat masa ini.</p>';
 
     $('admin-upcoming-wa-list').querySelectorAll('[data-jump-wa]').forEach(btn => btn.addEventListener('click', () => jumpToWhatsAppForBooking(btn.dataset.jumpWa)));
+  }
+
+  /* ---------- ADMIN VISUAL CALENDAR TAB ---------- */
+  function renderAdminCalendarTab() {
+    const statusFilter = $('admin-cal-status-filter')?.value || 'semua';
+    const allBookings = (state.adminData.bookings || []).filter(b => b.status !== 'dibatalkan');
+    const filtered = statusFilter === 'semua'
+      ? allBookings
+      : allBookings.filter(b => b.status === statusFilter);
+    const allPays = state.adminData.payments || [];
+
+    const year = state.adminCalDate.getFullYear();
+    const month = state.adminCalDate.getMonth();
+    const ymPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+    $('admin-main-cal-title').textContent = `${MONTHS_MS[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1);
+    const startOffset = (firstDay.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const todayISO = formatDateISO(new Date());
+
+    const byDate = {};
+    filtered.forEach(b => {
+      const k = String(b.booking_date).slice(0, 10);
+      if (!byDate[k]) byDate[k] = [];
+      byDate[k].push(b);
+    });
+
+    // Monthly stats pills
+    const monthBookings = filtered.filter(b => String(b.booking_date).startsWith(ymPrefix));
+    const mPending = monthBookings.filter(b => b.status === 'menunggu').length;
+    const mConfirmed = monthBookings.filter(b => b.status === 'disahkan' || b.status === 'sedang_berjalan').length;
+    const statsEl = $('admin-cal-month-stats');
+    if (statsEl) {
+      statsEl.innerHTML = `
+        <span class="badge badge-orange">${monthBookings.length} Tempahan</span>
+        ${mPending > 0 ? `<span class="badge badge-amber">${mPending} Menunggu</span>` : ''}
+        ${mConfirmed > 0 ? `<span class="badge badge-green">${mConfirmed} Disahkan</span>` : ''}
+      `;
+    }
+
+    // Show quick jump button if this month has 0 bookings but there are bookings in another month
+    const jumpBtn = $('admin-main-cal-jump');
+    if (jumpBtn) {
+      const nearest = filtered
+        .map(b => String(b.booking_date).slice(0, 10))
+        .sort()
+        .find(d => d >= todayISO) || filtered.map(b => String(b.booking_date).slice(0, 10)).sort().pop();
+      const showJump = monthBookings.length === 0 && Boolean(nearest);
+      jumpBtn.classList.toggle('hidden', !showJump);
+      if (showJump) jumpBtn.dataset.jumpIso = nearest;
+    }
+
+    // Build rich monthly calendar cells with booking event pills
+    let html = '';
+    for (let i = 0; i < startOffset; i++) html += '<div class="acal-cell empty"></div>';
+    for (let d = 1; d <= daysInMonth; d++) {
+      const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const list = (byDate[iso] || []).slice().sort((a, b) => String(a.time_slot).localeCompare(String(b.time_slot)));
+      const cls = [
+        'acal-cell',
+        iso === todayISO ? 'today' : '',
+        iso === state.adminCalSelected ? 'selected' : '',
+        list.length > 0 ? 'has-events' : ''
+      ].filter(Boolean).join(' ');
+
+      const pillsHtml = list.slice(0, 3).map(b => {
+        const shortTime = String(b.time_slot || '').replace(/^Check-in\s*/i, '').slice(0, 8);
+        const shortName = String(b.customer_name || '').split(' ')[0];
+        const tip = `${b.time_slot} — ${b.customer_name} (${b.service_name})`;
+        return `<div class="acal-event st-${escapeHtml(b.status)}" title="${escapeHtml(tip)}">
+          <span class="acal-ev-time">${escapeHtml(shortTime)}</span>
+          <span class="acal-ev-name">${escapeHtml(shortName)}</span>
+        </div>`;
+      }).join('');
+      const moreHtml = list.length > 3 ? `<div class="acal-more">+${list.length - 3} lagi</div>` : '';
+
+      html += `
+        <button type="button" class="${cls}" data-acal-iso="${iso}">
+          <div class="acal-cell-top">
+            <span class="acal-day-num">${d}</span>
+            ${list.length > 0 ? `<span class="acal-badge">${list.length}</span>` : ''}
+          </div>
+          <div class="acal-events">${pillsHtml}${moreHtml}</div>
+        </button>
+      `;
+    }
+
+    const daysEl = $('admin-main-cal-days');
+    daysEl.innerHTML = html;
+    daysEl.querySelectorAll('[data-acal-iso]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.adminCalSelected = btn.dataset.acalIso;
+        renderAdminCalendarTab();
+      });
+    });
+
+    // Side daily agenda
+    const dayItems = (byDate[state.adminCalSelected] || []).slice().sort((a, b) => String(a.time_slot).localeCompare(String(b.time_slot)));
+    $('admin-main-cal-sel-title').textContent = formatDateMY(state.adminCalSelected);
+    $('admin-main-cal-sel-count').textContent = `${dayItems.length} Tempahan`;
+
+    const daySum = dayItems.reduce((s, b) => s + Number(b.total_amount || 0), 0);
+    const totalEl = $('admin-main-cal-sel-total');
+    if (totalEl) {
+      totalEl.innerHTML = dayItems.length > 0
+        ? `<span>Jumlah Jualan Hari Ini</span><strong class="tabular">${formatRM(daySum)}</strong>`
+        : '';
+      totalEl.classList.toggle('hidden', dayItems.length === 0);
+    }
+
+    const listEl = $('admin-main-cal-day-list');
+    if (dayItems.length === 0) {
+      listEl.innerHTML = `
+        <div class="acal-empty-day">
+          <p class="muted small mb-16">Tiada tempahan pada ${formatDateMY(state.adminCalSelected)}.</p>
+          <button type="button" class="btn btn-outline btn-xs" id="btn-acal-walkin-day">
+            <i data-lucide="plus"></i> Tambah Walk-In Tarikh Ini
+          </button>
+        </div>
+      `;
+      const wb = $('btn-acal-walkin-day');
+      if (wb) wb.addEventListener('click', () => openWalkinModal(state.adminCalSelected));
+      refreshIcons();
+      return;
+    }
+
+    listEl.innerHTML = dayItems.map(b => {
+      const st = STATUS_META[b.status] || { label: b.status, badge: 'badge-gray' };
+      const dp = DEPOSIT_META[b.deposit_status] || { label: b.deposit_status, badge: 'badge-gray' };
+      const proofPay = allPays.find(p => p.booking_id === b.id && isValidLogoUrl(p.proof_image_url));
+      return `
+        <div class="agenda-item acal-agenda-card st-border-${escapeHtml(b.status)}">
+          <div class="acal-agenda-top">
+            <strong class="acal-agenda-time"><i data-lucide="clock"></i> ${escapeHtml(b.time_slot)}</strong>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;">
+              <span class="badge ${st.badge}">${st.label}</span>
+              <span class="badge ${dp.badge}">${dp.label}</span>
+            </div>
+          </div>
+          <h4>${escapeHtml(b.service_name)} <span class="small muted">(x${b.quantity})</span></h4>
+          <p class="small"><strong>${escapeHtml(b.customer_name)}</strong> • ${escapeHtml(b.customer_phone)}</p>
+          <p class="small muted tabular">Jumlah: <strong>${formatRM(b.total_amount)}</strong> • Dibayar: <span class="text-green">${formatRM(b.deposit_paid)}</span> • Baki: <span class="text-crimson">${formatRM(b.balance_due)}</span></p>
+          ${b.notes ? `<p class="small muted">📝 ${escapeHtml(b.notes)}</p>` : ''}
+          <div class="acal-agenda-actions">
+            ${b.status === 'menunggu' ? `<button class="btn btn-gradient btn-xs" data-acal-approve="${b.id}"><i data-lucide="check"></i> Sahkan</button>` : ''}
+            ${proofPay ? `<button class="btn btn-outline btn-xs" data-acal-proof="${proofPay.id}"><i data-lucide="image"></i> Resit Bayaran</button>` : ''}
+            <button class="btn btn-outline btn-xs" data-acal-edit="${b.id}"><i data-lucide="edit-3"></i> Urus</button>
+            <button class="btn btn-wa-green btn-xs" data-acal-wa="${b.id}"><i data-lucide="message-circle"></i> WA</button>
+            <button class="btn btn-outline btn-xs" data-acal-rcpt="${b.id}" title="Resit Rasmi"><i data-lucide="printer"></i></button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-acal-approve]').forEach(btn => btn.addEventListener('click', () => handleQuickStatusChange(btn.dataset.acalApprove, 'disahkan')));
+    listEl.querySelectorAll('[data-acal-proof]').forEach(btn => btn.addEventListener('click', () => {
+      const pay = allPays.find(x => x.id === btn.dataset.acalProof);
+      if (pay) openProofViewerModal(pay);
+    }));
+    listEl.querySelectorAll('[data-acal-edit]').forEach(btn => btn.addEventListener('click', () => {
+      const bk = (state.adminData.bookings || []).find(x => x.id === btn.dataset.acalEdit);
+      if (bk) openEditBookingModal(bk, true);
+    }));
+    listEl.querySelectorAll('[data-acal-wa]').forEach(btn => btn.addEventListener('click', () => jumpToWhatsAppForBooking(btn.dataset.acalWa)));
+    listEl.querySelectorAll('[data-acal-rcpt]').forEach(btn => btn.addEventListener('click', () => {
+      const bk = (state.adminData.bookings || []).find(x => x.id === btn.dataset.acalRcpt);
+      if (bk) openReceiptModal(bk, false);
+    }));
+
+    refreshIcons();
   }
 
   function renderAdminBookingsTab() {
@@ -2408,7 +2581,7 @@
   }
 
   /* ==================== MODALS: WALK-IN, PAYMENT, EDIT, RECEIPT ==================== */
-  function openWalkinModal() {
+  function openWalkinModal(presetDateISO = null) {
     const biz = state.adminData.business;
     const svcs = (state.adminData.services || []).filter(s => s.is_active);
     if (!biz || !svcs.length) {
@@ -2417,7 +2590,7 @@
     }
     $('walkin-modal-title').textContent = `Walk-In: ${biz.name}`;
     $('wk-service').innerHTML = svcs.map(s => `<option value="${s.id}">${escapeHtml(s.name)} — ${formatRM(s.price)}</option>`).join('');
-    $('wk-date').value = formatDateISO(new Date());
+    $('wk-date').value = presetDateISO || formatDateISO(new Date());
     const slots = biz.category === 'homestay' ? TIME_SLOTS_HOMESTAY : TIME_SLOTS_STANDARD;
     $('wk-slot').innerHTML = slots.map(sl => `<option value="${sl}">${sl}</option>`).join('');
     $('wk-qty').value = 1;
@@ -2875,13 +3048,37 @@
       renderAdminBookingsTab();
     });
     $('btn-view-cal').addEventListener('click', () => {
-      state.adminBookingView = 'calendar';
-      $('btn-view-cal').classList.add('active');
-      $('btn-view-list').classList.remove('active');
-      renderAdminBookingsTab();
+      state.adminTab = 'calendar';
+      switchPortalView();
     });
     $('admin-cal-prev').addEventListener('click', () => { state.adminCalDate.setMonth(state.adminCalDate.getMonth() - 1); renderAdminBookingsTab(); });
     $('admin-cal-next').addEventListener('click', () => { state.adminCalDate.setMonth(state.adminCalDate.getMonth() + 1); renderAdminBookingsTab(); });
+
+    // Dedicated Admin Calendar Tab controls
+    $('admin-main-cal-prev').addEventListener('click', () => {
+      state.adminCalDate = new Date(state.adminCalDate.getFullYear(), state.adminCalDate.getMonth() - 1, 1);
+      renderAdminCalendarTab();
+    });
+    $('admin-main-cal-next').addEventListener('click', () => {
+      state.adminCalDate = new Date(state.adminCalDate.getFullYear(), state.adminCalDate.getMonth() + 1, 1);
+      renderAdminCalendarTab();
+    });
+    $('admin-main-cal-today').addEventListener('click', () => {
+      const now = new Date();
+      state.adminCalDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      state.adminCalSelected = formatDateISO(now);
+      renderAdminCalendarTab();
+    });
+    $('admin-main-cal-jump').addEventListener('click', () => {
+      const iso = $('admin-main-cal-jump').dataset.jumpIso;
+      if (!iso) return;
+      const parts = iso.split('-').map(Number);
+      state.adminCalDate = new Date(parts[0], parts[1] - 1, 1);
+      state.adminCalSelected = iso;
+      renderAdminCalendarTab();
+    });
+    $('admin-cal-status-filter').addEventListener('change', renderAdminCalendarTab);
+    $('btn-cal-add-walkin').addEventListener('click', () => openWalkinModal(state.adminCalSelected));
 
     // Admin payments
     document.querySelectorAll('#admin-payment-status-tabs .pill-tab').forEach(tab => {
