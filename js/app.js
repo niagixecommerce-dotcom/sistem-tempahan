@@ -128,9 +128,10 @@
     myBookings: [],
     customerStatusFilter: 'semua',
     adminActiveBusinessId: null,
-    adminData: { business: null, my_businesses: [], bookings: [], payments: [], services: [], wa_logs: [] },
+    adminData: { business: null, my_businesses: [], bookings: [], payments: [], services: [], wa_logs: [], customers: [] },
     adminBookingView: 'list',
     adminPaymentStatusFilter: 'semua',
+    adminCustomerFilter: 'semua',
     custCalDate: new Date(),
     custCalSelected: formatDateISO(new Date()),
     adminCalDate: new Date(),
@@ -568,6 +569,7 @@
         { id: 'dashboard', label: 'Utama', icon: 'bar-chart-3' },
         { id: 'bookings', label: 'Tempahan', icon: 'clipboard-list' },
         { id: 'calendar', label: 'Kalendar', icon: 'calendar-days' },
+        { id: 'customers', label: 'Pelanggan', icon: 'users' },
         { id: 'payments', label: 'Deposit', icon: 'wallet' },
         { id: 'whatsapp', label: 'WhatsApp', icon: 'message-circle' },
         { id: 'services', label: 'Servis', icon: 'layers' },
@@ -626,9 +628,9 @@
     } else {
       const roleLabel = isAdminOwner ? 'Admin' : 'Pelanggan';
       const switchBtn = isAdminOwner
-        ? `<button class="btn btn-outline btn-sm" data-action="toggle-portal-mode">
+        ? `<button class="btn btn-outline btn-sm" data-action="toggle-portal-mode" title="${state.portalMode === 'admin' ? 'Lihat Halaman Pelanggan' : 'Kembali ke Panel Admin'}">
              <i data-lucide="${state.portalMode === 'admin' ? 'external-link' : 'shield'}"></i>
-             <span>${state.portalMode === 'admin' ? 'Halaman Kedai' : 'Panel Admin'}</span>
+             <span>${state.portalMode === 'admin' ? 'Kedai' : 'Admin'}</span>
            </button>`
         : '';
 
@@ -1743,9 +1745,10 @@
   function buildAdminDataSignature(data) {
     const bks = data?.bookings || [];
     const pays = data?.payments || [];
+    const custs = data?.customers || [];
     const bkKey = bks.map(b => `${b.id}:${b.status}:${b.deposit_status}:${b.updated_at || ''}`).join('|');
     const payKey = pays.map(p => `${p.id}:${p.status}`).join('|');
-    return `${bks.length}#${pays.length}#${bkKey}#${payKey}`;
+    return `${bks.length}#${pays.length}#${custs.length}#${bkKey}#${payKey}`;
   }
 
   async function loadAdminDashboard(showSpin = false) {
@@ -1835,6 +1838,7 @@
     if (state.adminTab === 'dashboard') renderAdminOverview();
     else if (state.adminTab === 'bookings') renderAdminBookingsTab();
     else if (state.adminTab === 'calendar') renderAdminCalendarTab();
+    else if (state.adminTab === 'customers') renderAdminCustomersTab();
     else if (state.adminTab === 'payments') renderAdminPaymentsTab();
     else if (state.adminTab === 'whatsapp') renderAdminWhatsAppTab();
     else if (state.adminTab === 'services') renderAdminServicesTab();
@@ -2157,6 +2161,163 @@
     }));
 
     refreshIcons();
+  }
+
+  /* ---------- ADMIN CUSTOMERS CRM & FOLLOW-UP TAB ---------- */
+  function renderAdminCustomersTab() {
+    const customers = state.adminData.customers || [];
+    const biz = state.adminData.business || {};
+    const repeatCount = customers.filter(c => Number(c.total_bookings || 0) >= 2).length;
+    const totalSpentAll = customers.reduce((s, c) => s + Number(c.total_spent || 0), 0);
+    const withBalanceCount = customers.filter(c => Number(c.unpaid_balance || 0) > 0).length;
+
+    $('admin-cust-kpi-grid').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-icon"><i data-lucide="users"></i></div>
+        <div class="kpi-meta"><small>Jumlah Pelanggan</small><strong>${customers.length}</strong><span>Berdaftar &amp; tempahan</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon green"><i data-lucide="repeat"></i></div>
+        <div class="kpi-meta"><small>Pelanggan Berulang</small><strong>${repeatCount}</strong><span>≥ 2 tempahan</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon blue"><i data-lucide="banknote"></i></div>
+        <div class="kpi-meta"><small>Jumlah Nilai Belian</small><strong>${formatRM(totalSpentAll)}</strong><span>Keseluruhan pelanggan</span></div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon amber"><i data-lucide="bell-ring"></i></div>
+        <div class="kpi-meta"><small>Ada Baki / Follow-Up</small><strong>${withBalanceCount}</strong><span>Perlu peringatan</span></div>
+      </div>
+    `;
+
+    const q = ($('admin-customer-search')?.value || '').trim().toLowerCase();
+    const flt = state.adminCustomerFilter || 'semua';
+
+    const filtered = customers.filter(c => {
+      const mQ = !q ||
+        String(c.full_name || '').toLowerCase().includes(q) ||
+        String(c.phone || '').toLowerCase().includes(q) ||
+        String(c.email || '').toLowerCase().includes(q) ||
+        String(c.last_service_name || '').toLowerCase().includes(q);
+      if (!mQ) return false;
+      if (flt === 'berulang') return Number(c.total_bookings || 0) >= 2;
+      if (flt === 'ada_baki') return Number(c.unpaid_balance || 0) > 0;
+      if (flt === 'baru') return Number(c.total_bookings || 0) === 0;
+      return true;
+    });
+
+    const tbody = $('admin-customers-tbody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:34px;" class="muted">Tiada maklumat pelanggan ditemui.</td></tr>';
+      refreshIcons();
+      return;
+    }
+
+    const shopUrl = biz.slug ? buildBusinessShareUrl(biz.slug) : '';
+    tbody.innerHTML = filtered.map((c, idx) => {
+      const bkCnt = Number(c.total_bookings || 0);
+      const doneCnt = Number(c.completed_bookings || 0);
+      const bal = Number(c.unpaid_balance || 0);
+      const lastSvc = c.last_service_name || '';
+      const followMsg = bal > 0
+        ? `Assalamualaikum / Salam Sejahtera *${c.full_name}* 👋\n\nKami dari *${biz.name || 'kedai kami'}* ingin membuat susulan mesra mengenai tempahan anda (${lastSvc || 'perkhidmatan kami'}). Terdapat baki sebanyak *${formatRM(bal)}* yang belum diselesaikan.\n\nJika ada sebarang pertanyaan atau ingin mengesahkan jadual, sila balas mesej ini ya. Terima kasih! 😊`
+        : (lastSvc
+          ? `Assalamualaikum / Salam Sejahtera *${c.full_name}* 👋\n\nApa khabar? Kami dari *${biz.name || 'kedai kami'}* ingin bertanya khabar selepas sesi *${lastSvc}* anda sebelum ini.\n\nJika ingin menempah sesi seterusnya, boleh buat tempahan pantas di sini:\n${shopUrl}\n\nTerima kasih atas sokongan anda! ✨`
+          : `Assalamualaikum / Salam Sejahtera *${c.full_name}* 👋\n\nTerima kasih kerana mendaftar sebagai pelanggan *${biz.name || 'kami'}*! Jika ingin membuat tempahan pertama anda, boleh pilih pakej dan slot masa terus di sini:\n${shopUrl}\n\nKami sedia membantu! 😊`);
+      const waUrl = `https://wa.me/${normalizeMYPhone(c.phone)}?text=${encodeURIComponent(followMsg)}`;
+
+      return `
+        <tr>
+          <td>
+            <div class="cust-cell-profile">
+              <div class="cust-avatar-sm">${escapeHtml(getInitials(c.full_name))}</div>
+              <div>
+                <strong>${escapeHtml(c.full_name)}</strong>
+                <div class="small muted">
+                  <span class="badge ${c.is_registered ? 'badge-green' : 'badge-gray'}" style="font-size:0.65rem;padding:2px 7px;">${c.is_registered ? 'Berdaftar' : 'Walk-In'}</span>
+                  ${c.registered_at ? ` • Daftar ${formatDateMY(c.registered_at)}` : ''}
+                </div>
+                ${c.address ? `<div class="small muted">📍 ${escapeHtml(c.address)}</div>` : ''}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <strong>${escapeHtml(c.phone || '-')}</strong>
+              ${c.phone ? `<button type="button" class="cust-copy-btn" data-copy-phone="${escapeHtml(c.phone)}" title="Salin No. Telefon"><i data-lucide="copy"></i></button>` : ''}
+            </div>
+            <div class="small muted">${escapeHtml(c.email || '-')}</div>
+          </td>
+          <td>
+            <div><strong>${bkCnt} Tempahan</strong> <span class="small muted">(${doneCnt} selesai)</span></div>
+            ${lastSvc ? `<div class="small muted">Terakhir: <strong>${escapeHtml(lastSvc)}</strong></div>` : '<div class="small muted">Belum membuat tempahan</div>'}
+            ${c.last_booking_date ? `<div class="small muted">Tarikh: ${formatDateMY(c.last_booking_date)}</div>` : ''}
+          </td>
+          <td class="tabular">
+            <div>Jumlah: <strong>${formatRM(c.total_spent)}</strong></div>
+            ${bal > 0
+              ? `<div class="small text-crimson">Baki: <strong>${formatRM(bal)}</strong></div>`
+              : `<div class="small text-green">Tiada baki tertunggak</div>`}
+          </td>
+          <td>
+            <div class="table-actions">
+              ${c.phone ? `<a class="btn btn-wa-green btn-xs" href="${waUrl}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i> Follow-Up WA</a>` : ''}
+              ${bkCnt > 0 ? `<button type="button" class="btn btn-outline btn-xs" data-cust-history="${escapeHtml(c.full_name)}" title="Lihat Sejarah Tempahan"><i data-lucide="history"></i> Rekod</button>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    tbody.querySelectorAll('[data-copy-phone]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copyPhone);
+          showToast(`No. telefon ${btn.dataset.copyPhone} disalin!`, 'success');
+        } catch (_) {
+          showToast(`No. telefon: ${btn.dataset.copyPhone}`, 'info');
+        }
+      });
+    });
+    tbody.querySelectorAll('[data-cust-history]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('admin-booking-search').value = btn.dataset.custHistory;
+        $('admin-filter-status').value = 'semua';
+        $('admin-filter-date').value = '';
+        state.adminTab = 'bookings';
+        state.adminBookingView = 'list';
+        switchPortalView();
+      });
+    });
+
+    refreshIcons();
+  }
+
+  function exportCustomersCSV() {
+    const customers = state.adminData.customers || [];
+    if (!customers.length) { showToast('Tiada maklumat pelanggan untuk dieksport.', 'info'); return; }
+    const headers = ['Nama Penuh', 'No WhatsApp', 'Emel', 'Alamat', 'Status Akaun', 'Jumlah Tempahan', 'Selesai', 'Servis Terakhir', 'Tarikh Terakhir', 'Jumlah Belanja (RM)', 'Baki (RM)'];
+    const rows = customers.map(c => [
+      c.full_name || '',
+      c.phone || '',
+      c.email || '',
+      c.address || '',
+      c.is_registered ? 'Berdaftar' : 'Walk-In',
+      Number(c.total_bookings || 0),
+      Number(c.completed_bookings || 0),
+      c.last_service_name || '',
+      c.last_booking_date ? formatDateMY(c.last_booking_date) : '',
+      Number(c.total_spent || 0).toFixed(2),
+      Number(c.unpaid_balance || 0).toFixed(2)
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+    const csv = '\uFEFF' + headers.join(',') + '\n' + rows.join('\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Pelanggan-${state.adminData.business?.slug || 'perniagaan'}-${formatDateISO(new Date())}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Senarai pelanggan CSV berjaya dimuat turun!', 'success');
   }
 
   function renderAdminBookingsTab() {
@@ -3079,6 +3240,18 @@
     });
     $('admin-cal-status-filter').addEventListener('change', renderAdminCalendarTab);
     $('btn-cal-add-walkin').addEventListener('click', () => openWalkinModal(state.adminCalSelected));
+
+    // Admin Customers CRM controls
+    $('admin-customer-search').addEventListener('input', renderAdminCustomersTab);
+    document.querySelectorAll('#admin-customer-filter-tabs .pill-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#admin-customer-filter-tabs .pill-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        state.adminCustomerFilter = tab.dataset.cfilter;
+        renderAdminCustomersTab();
+      });
+    });
+    $('btn-export-customers-csv').addEventListener('click', exportCustomersCSV);
 
     // Admin payments
     document.querySelectorAll('#admin-payment-status-tabs .pill-tab').forEach(tab => {

@@ -746,6 +746,44 @@
         </div>
       </section>
 
+      <!-- ADMIN TAB 2C: MAKLUMAT PELANGGAN (CRM & FOLLOW-UP) -->
+      <section id="admin-sec-customers" class="admin-section hidden">
+        <div class="kpi-grid kpi-4" id="admin-cust-kpi-grid"></div>
+        <div class="card toolbar-card">
+          <div class="admin-filters-row">
+            <div class="search-box flex-1">
+              <i data-lucide="search"></i>
+              <input type="text" id="admin-customer-search" placeholder="Cari nama pelanggan, no. WhatsApp, emel atau servis terakhir..." />
+            </div>
+            <div class="pill-tabs" id="admin-customer-filter-tabs">
+              <button class="pill-tab active" data-cfilter="semua">Semua</button>
+              <button class="pill-tab" data-cfilter="berulang">Berulang</button>
+              <button class="pill-tab" data-cfilter="ada_baki">Ada Baki</button>
+              <button class="pill-tab" data-cfilter="baru">Belum Tempah</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-export-customers-csv">
+              <i data-lucide="download"></i> Eksport CSV
+            </button>
+          </div>
+        </div>
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Pelanggan</th>
+                  <th>No. WhatsApp &amp; Emel</th>
+                  <th>Tempahan &amp; Servis Terakhir</th>
+                  <th>Jumlah Belanja &amp; Baki</th>
+                  <th>Tindakan Follow-Up</th>
+                </tr>
+              </thead>
+              <tbody id="admin-customers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
       <!-- ADMIN TAB 3: REKOD BAYARAN DEPOSIT -->
       <section id="admin-sec-payments" class="admin-section hidden">
         <div class="kpi-grid kpi-4" id="admin-payment-kpi-grid"></div>

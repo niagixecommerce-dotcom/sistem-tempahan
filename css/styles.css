@@ -117,8 +117,8 @@ button, input, select, textarea { font-family: inherit; }
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex: 0 1 200px;
+  gap: 9px;
+  flex: 0 1 180px;
   min-width: 0;
 }
 .brand-mark { width: 38px; height: 38px; flex-shrink: 0; display: inline-flex; filter: drop-shadow(0 6px 14px rgba(243, 111, 33, 0.3)); }
@@ -144,10 +144,10 @@ button, input, select, textarea { font-family: inherit; }
 .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 10px;
+  gap: 4px;
+  padding: 6px 9px;
   border-radius: var(--radius-pill);
-  font-size: 0.79rem;
+  font-size: 0.77rem;
   font-weight: 600;
   color: var(--text-secondary);
   background: transparent;
@@ -1654,7 +1654,7 @@ button, input, select, textarea { font-family: inherit; }
   .admin-action-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1140px) {
   .main-nav, .header-actions { display: none; }
   .mobile-menu-btn { display: inline-flex; }
 }
@@ -3255,4 +3255,45 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 640px) {
   .acal-cell { min-height: 64px; padding: 5px 4px; }
   .acal-ev-name { display: none; }
+}
+
+/* ================= ADMIN CUSTOMERS CRM TAB ================= */
+.cust-cell-profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cust-avatar-sm {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--grad-berfest);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.cust-copy-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: #FFFFFF;
+  color: var(--text-muted);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  transition: var(--transition);
+}
+.cust-copy-btn:hover {
+  border-color: var(--orange);
+  color: var(--crimson);
+  background: var(--surface-warm);
+}
+.cust-copy-btn i, .cust-copy-btn svg {
+  width: 12px;
+  height: 12px;
 }
