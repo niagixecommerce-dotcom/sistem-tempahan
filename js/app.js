@@ -8,11 +8,76 @@
   'use strict';
 
   const CATEGORY_META = {
-    salon: { label: 'Salon Rambut', icon: 'scissors', noteLabel: 'Pilihan Staf / Nota Gaya Rambut', notePlaceholder: 'Cth: Ruang muslimah, stylist Farah, rambut paras bahu...' },
-    kecantikan: { label: 'Pusat Kecantikan', icon: 'sparkles', noteLabel: 'Jenis Kulit / Permintaan Rawatan', notePlaceholder: 'Cth: Kulit sensitif, terapis wanita, pakej pengantin...' },
-    bengkel: { label: 'Bengkel Kenderaan', icon: 'wrench', noteLabel: 'Model Kereta, No. Plat & Masalah', notePlaceholder: 'Cth: Honda Civic FC (VJK 4421), semak pad brek depan...' },
-    homestay: { label: 'Homestay & Villa', icon: 'home', noteLabel: 'Bilangan Tetamu & Anggaran Masa Tiba', notePlaceholder: 'Cth: 6 dewasa 2 kanak-kanak, tiba jam 3:30 ptg, perlukan set BBQ...' }
+    salon: { label: 'Salon Rambut & Barbershop', icon: 'scissors', noteLabel: 'Pilihan Staf / Nota Gaya Rambut', notePlaceholder: 'Cth: Ruang muslimah, stylist Farah, rambut paras bahu...' },
+    kecantikan: { label: 'Pusat Kecantikan & Spa', icon: 'sparkles', noteLabel: 'Jenis Kulit / Permintaan Rawatan', notePlaceholder: 'Cth: Kulit sensitif, terapis wanita, pakej pengantin...' },
+    bengkel: { label: 'Bengkel Kenderaan & Auto', icon: 'wrench', noteLabel: 'Model Kereta, No. Plat & Masalah', notePlaceholder: 'Cth: Honda Civic FC (VJK 4421), semak pad brek depan...' },
+    homestay: { label: 'Homestay, Chalet & Villa', icon: 'home', noteLabel: 'Bilangan Tetamu & Anggaran Masa Tiba', notePlaceholder: 'Cth: 6 dewasa 2 kanak-kanak, tiba jam 3:30 ptg, perlukan set BBQ...' },
+    klinik: { label: 'Klinik Perubatan & Pergigian', icon: 'stethoscope', noteLabel: 'Simptom / Keperluan Pemeriksaan', notePlaceholder: 'Cth: Pemeriksaan berkala, scaling gigi, temujanji doktor wanita...' },
+    fisioterapi: { label: 'Fisioterapi, Bekam & Tradisional', icon: 'heart-pulse', noteLabel: 'Bahagian Sakit / Permintaan Terapis', notePlaceholder: 'Cth: Sakit bahu kanan, terapis lelaki/wanita...' },
+    fotografi: { label: 'Studio Fotografi & Videografi', icon: 'camera', noteLabel: 'Tema, Bilangan Orang & Keperluan', notePlaceholder: 'Cth: Potret keluarga 5 orang, latar belakang putih/krim...' },
+    cuci_kereta: { label: 'Cuci Kereta & Detailing', icon: 'car', noteLabel: 'Jenis Kenderaan & No. Plat', notePlaceholder: 'Cth: Perodua Ativa (VAB 1234), cuci dalaman & wax...' },
+    butik_pengantin: { label: 'Butik Pengantin & Andaman', icon: 'crown', noteLabel: 'Tarikh Majlis & Keperluan Fitting', notePlaceholder: 'Cth: Majlis 20 Mei, fitting busana nikah & sanding...' },
+    katering: { label: 'Katering, Restoran & Meja', icon: 'utensils', noteLabel: 'Bilangan Pax / Permintaan Menu', notePlaceholder: 'Cth: 8 orang dewasa, kerusi bayi, alahan makanan laut...' },
+    tuisyen: { label: 'Pusat Tuisyen, Kelas & Latihan', icon: 'graduation-cap', noteLabel: 'Tahap / Subjek / Nama Pelajar', notePlaceholder: 'Cth: Tingkatan 4 Matematik Tambahan, kelas fizikal/online...' },
+    sukan: { label: 'Gelanggang Sukan & Gimnasium', icon: 'dumbbell', noteLabel: 'Gelanggang / Keperluan Peralatan', notePlaceholder: 'Cth: Gelanggang badminton 2, perlukan sewa raket...' },
+    haiwan: { label: 'Klinik & Grooming Haiwan', icon: 'paw-print', noteLabel: 'Jenis, Baka & Nama Haiwan', notePlaceholder: 'Cth: Kucing British Shorthair (Mochi), mandi ubat kutu...' },
+    pembersihan: { label: 'Servis Pembersihan', icon: 'spray-can', noteLabel: 'Jenis Kediaman / Alamat Servis', notePlaceholder: 'Cth: Rumah teres 2 tingkat, fokus dapur & bilik air...' },
+    aircond_elektrik: { label: 'Servis Aircond, Elektrik & Paip', icon: 'zap', noteLabel: 'Bilangan Unit / Masalah & Alamat', notePlaceholder: 'Cth: 2 unit aircond 1.5HP kurang sejuk, chemical wash...' },
+    guaman_konsultasi: { label: 'Konsultasi, Guaman & Kewangan', icon: 'briefcase', noteLabel: 'Topik Perbincangan / Kes', notePlaceholder: 'Cth: Semakan perjanjian sewa, konsultasi cukai syarikat...' },
+    majlis_dewan: { label: 'Sewaan Dewan, Khemah & Acara', icon: 'party-popper', noteLabel: 'Jenis Majlis & Anggaran Tetamu', notePlaceholder: 'Cth: Majlis hari jadi 100 pax, perlukan PA system & meja...' },
+    jahitan: { label: 'Kedai Jahitan & Butik Fesyen', icon: 'shirt', noteLabel: 'Jenis Pakaian & Tarikh Siap', notePlaceholder: 'Cth: Tempah baju melayu & baju kurung moden...' }
   };
+
+  function getCategoryMeta(catVal) {
+    const key = String(catVal || '').trim();
+    if (CATEGORY_META[key]) return CATEGORY_META[key];
+    return {
+      label: key || 'Perniagaan',
+      icon: 'briefcase',
+      noteLabel: 'Catatan Khusus',
+      notePlaceholder: 'Masukkan sebarang permintaan atau catatan tambahan...'
+    };
+  }
+
+  function toggleCustomCategoryInput(selectId, wrapId, inputId, shouldFocus = false) {
+    const sel = $(selectId);
+    const wrap = $(wrapId);
+    const inp = $(inputId);
+    if (!sel || !wrap || !inp) return;
+    const isOther = sel.value === 'lain_lain';
+    wrap.classList.toggle('hidden', !isOther);
+    inp.required = isOther;
+    if (isOther && shouldFocus) inp.focus();
+  }
+
+  function populateCategorySelect(selectId, wrapId, inputId, value) {
+    const sel = $(selectId);
+    const inp = $(inputId);
+    if (!sel) return;
+    const clean = String(value || 'salon').trim();
+    if (CATEGORY_META[clean]) {
+      sel.value = clean;
+      if (inp) inp.value = '';
+    } else {
+      sel.value = 'lain_lain';
+      if (inp) inp.value = clean === 'lain_lain' ? '' : clean;
+    }
+    toggleCustomCategoryInput(selectId, wrapId, inputId, false);
+  }
+
+  function resolveCategoryValue(selectId, inputId) {
+    const sel = $(selectId);
+    const inp = $(inputId);
+    if (!sel) return 'salon';
+    if (sel.value === 'lain_lain') {
+      const custom = (inp?.value || '').trim();
+      if (custom.length < 2) {
+        throw new Error('Sila masukkan nama kategori perniagaan anda pada ruangan Lain-lain.');
+      }
+      return custom;
+    }
+    return sel.value;
+  }
 
   const STATUS_META = {
     menunggu: { label: 'Menunggu', badge: 'badge-amber' },
@@ -194,6 +259,73 @@
       prevEl.innerHTML = clean
         ? `<img src="${escapeHtml(clean)}" alt="Logo ${escapeHtml(bizName || 'Perniagaan')}" />`
         : `<span class="biz-logo-fallback"><i data-lucide="${escapeHtml(catIcon)}"></i></span>`;
+    }
+    if (remEl) remEl.classList.toggle('hidden', !clean);
+    refreshIcons();
+  }
+
+  function compressReceiptImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) {
+        reject(new Error('Sila pilih fail gambar resit yang sah (PNG, JPG atau WebP).'));
+        return;
+      }
+      if (file.size > 12 * 1024 * 1024) {
+        reject(new Error('Saiz gambar resit terlalu besar (maksimum 12MB).'));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Gagal membaca gambar resit.'));
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Gambar resit tidak dapat diproses.'));
+        img.onload = () => {
+          const maxSide = 1000;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.max(1, Math.round((h * maxSide) / w)); w = maxSide; }
+            else { w = Math.max(1, Math.round((w * maxSide) / h)); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+
+          let dataUrl = canvas.toDataURL('image/jpeg', 0.80);
+          if (dataUrl.length > 560000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          }
+          if (dataUrl.length > 620000) {
+            reject(new Error('Gambar resit masih terlalu besar. Sila ambil tangkap layar yang lebih ringkas.'));
+            return;
+          }
+          resolve(dataUrl);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function setProofUploaderState({ boxId, previewId, removeBtnId, dataInputId, proofUrl }) {
+    const clean = isValidLogoUrl(proofUrl) ? String(proofUrl).trim() : '';
+    const boxEl = $(boxId);
+    const prevEl = $(previewId);
+    const remEl = $(removeBtnId);
+    const dataEl = $(dataInputId);
+    if (dataEl) dataEl.value = clean;
+    if (boxEl) {
+      boxEl.classList.toggle('has-proof', Boolean(clean));
+      boxEl.classList.remove('error-pulse');
+    }
+    if (prevEl) {
+      prevEl.innerHTML = clean
+        ? `<img src="${escapeHtml(clean)}" alt="Bukti Resit Pembayaran" />`
+        : `<i data-lucide="receipt"></i>`;
     }
     if (remEl) remEl.classList.toggle('hidden', !clean);
     refreshIcons();
@@ -623,7 +755,7 @@
     state.selectedSlot = '';
     updateSiteBranding(biz);
 
-    const cat = CATEGORY_META[biz.category] || { label: biz.category, icon: 'store', noteLabel: 'Catatan Khusus', notePlaceholder: 'Masukkan catatan...' };
+    const cat = getCategoryMeta(biz.category);
     const svcs = state.businessServices;
     if (!svcs.some(s => s.id === state.selectedServiceId)) {
       state.selectedServiceId = svcs[0]?.id || null;
@@ -678,8 +810,13 @@
 
     $('dir-pay-ref').value = '';
     $('dir-notes').value = '';
-    document.querySelector('input[name="dir-pay-mode"][value="now"]').checked = true;
-    updateDirectPayModeUI();
+    setProofUploaderState({
+      boxId: 'dir-proof-box',
+      previewId: 'dir-proof-preview',
+      removeBtnId: 'btn-dir-proof-remove',
+      dataInputId: 'dir-proof-data',
+      proofUrl: ''
+    });
 
     renderQuickDateStrip();
     setBookingStep(1, false);
@@ -940,13 +1077,6 @@
     }
   }
 
-  function updateDirectPayModeUI() {
-    const mode = document.querySelector('input[name="dir-pay-mode"]:checked')?.value || 'now';
-    $('dir-pay-opt-now').classList.toggle('active', mode === 'now');
-    $('dir-pay-opt-later').classList.toggle('active', mode === 'later');
-    $('dir-pay-fields').classList.toggle('hidden', mode !== 'now');
-  }
-
   async function handleDirectBookingSubmit(e) {
     if (e) e.preventDefault();
     if (e && state.bookingStep < 3) {
@@ -966,13 +1096,24 @@
       return;
     }
 
-    const payMode = document.querySelector('input[name="dir-pay-mode"]:checked')?.value || 'now';
-    const payNow = payMode === 'now';
     const payRef = $('dir-pay-ref').value.trim();
     const payAmt = Number($('dir-pay-amount').value || 0);
+    const proofUrl = ($('dir-proof-data').value || '').trim();
 
-    if (payNow && payAmt <= 0) {
-      showToast('Sila masukkan amaun bayaran deposit, atau pilih "Bayar Kemudian".', 'error');
+    if (payAmt <= 0) {
+      showToast('Sila masukkan amaun bayaran deposit yang sah.', 'error');
+      $('dir-pay-amount').focus();
+      return;
+    }
+
+    if (!proofUrl) {
+      const box = $('dir-proof-box');
+      if (box) {
+        box.classList.remove('error-pulse');
+        void box.offsetWidth;
+        box.classList.add('error-pulse');
+      }
+      showToast('Wajib muat naik gambar resit pembayaran sebelum menghantar tempahan.', 'error');
       return;
     }
 
@@ -987,7 +1128,7 @@
       return;
     }
 
-    showLoader(true, `Menghantar tempahan ke ${biz.name}...`);
+    showLoader(true, `Menghantar tempahan & bukti bayaran ke ${biz.name}...`);
     try {
       const created = await window.CloudAPI.createBooking({
         businessId: biz.id,
@@ -999,15 +1140,23 @@
         customerPhone: $('dir-cust-phone').value.trim(),
         customerEmail: $('dir-cust-email').value.trim(),
         notes: $('dir-notes').value.trim(),
-        payNow,
+        payNow: true,
         paymentMethod: $('dir-pay-method').value,
         paymentRef: payRef,
-        paymentAmount: payAmt
+        paymentAmount: payAmt,
+        proofImageUrl: proofUrl
       });
 
       state.pendingDirectBooking = false;
+      setProofUploaderState({
+        boxId: 'dir-proof-box',
+        previewId: 'dir-proof-preview',
+        removeBtnId: 'btn-dir-proof-remove',
+        dataInputId: 'dir-proof-data',
+        proofUrl: ''
+      });
       const rcptLabel = created.receipt_no ? ` (No. Resit: ${created.receipt_no})` : '';
-      showToast(`Tempahan ${created.booking_code}${rcptLabel} telah dihantar & menunggu pengesahan Admin!`, 'success');
+      showToast(`Tempahan ${created.booking_code}${rcptLabel} & gambar resit berjaya dihantar! Menunggu pengesahan Admin.`, 'success');
       await loadCustomerBookings(false);
       if (isUserOwnerOf(biz)) {
         await loadAdminDashboard(false);
@@ -1037,7 +1186,7 @@
       // STRICT 1-BUSINESS CUSTOMER PORTAL AUTH (no "Daftar Perniagaan" exposed to customers)
       if (logoEl) {
         logoEl.classList.remove('hidden');
-        const cat = CATEGORY_META[biz.category] || { icon: 'store' };
+        const cat = getCategoryMeta(biz.category);
         logoEl.innerHTML = renderLogoHtml(biz.logo_url, biz.name, cat.icon);
       }
       if (kickerEl) kickerEl.textContent = `PORTAL PELANGGAN • ${biz.name.toUpperCase()}`;
@@ -1148,13 +1297,21 @@
 
   async function handleRegisterBusinessSubmit(e) {
     e.preventDefault();
+    let resolvedCategory = 'salon';
+    try {
+      resolvedCategory = resolveCategoryValue('rb-biz-cat', 'rb-biz-cat-custom');
+    } catch (err) {
+      showToast(err.message, 'error');
+      if ($('rb-biz-cat-custom')) $('rb-biz-cat-custom').focus();
+      return;
+    }
     const payload = {
       fullName: $('rb-owner-name').value.trim(),
       email: $('rb-owner-email').value.trim(),
       phone: $('rb-owner-phone').value.trim(),
       password: $('rb-owner-pass').value,
       bizName: $('rb-biz-name').value.trim(),
-      category: $('rb-biz-cat').value,
+      category: resolvedCategory,
       city: $('rb-biz-city').value.trim(),
       address: $('rb-biz-address').value.trim(),
       bizWhatsapp: $('rb-biz-wa').value.trim(),
@@ -1181,6 +1338,7 @@
 
       closeModal('modal-auth');
       $('form-register-business').reset();
+      toggleCustomCategoryInput('rb-biz-cat', 'rb-biz-cat-custom-wrap', 'rb-biz-cat-custom', false);
       setLogoUploaderState({
         previewId: 'rb-logo-preview',
         removeBtnId: 'btn-rb-logo-remove',
@@ -1662,7 +1820,7 @@
 
     if (biz) {
       updateSiteBranding(biz);
-      const cat = CATEGORY_META[biz.category] || { label: biz.category, icon: 'building-2' };
+      const cat = getCategoryMeta(biz.category);
       const adminLogoEl = $('admin-active-biz-logo');
       if (adminLogoEl) {
         adminLogoEl.classList.toggle('has-logo', isValidLogoUrl(biz.logo_url));
@@ -1767,29 +1925,44 @@
 
     let urgentHtml = '';
     urgentPays.slice(0, 4).forEach(p => {
+      const hasProof = isValidLogoUrl(p.proof_image_url);
       urgentHtml += `
         <div class="urgent-item">
-          <div>
-            <h4>Semak Deposit: ${escapeHtml(p.booking_code)} (${formatRM(p.amount)})</h4>
-            <p>${escapeHtml(p.customer_name || '-')} • ${escapeHtml(p.method)} • Ruj: ${escapeHtml(p.reference_no || '-')}</p>
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${hasProof ? `<button type="button" class="proof-mini-thumb-btn" data-view-proof="${p.id}" title="Lihat Gambar Resit"><img src="${escapeHtml(p.proof_image_url)}" alt="Resit" /></button>` : ''}
+            <div style="min-width:0;">
+              <h4>Semak Bayaran: ${escapeHtml(p.booking_code)} (${formatRM(p.amount)})</h4>
+              <p>${escapeHtml(p.customer_name || '-')} • ${escapeHtml(p.method)} • ${escapeHtml(p.receipt_no || p.reference_no || '-')}</p>
+            </div>
           </div>
-          <button class="btn btn-gradient btn-xs" data-quick-verify="${p.id}">Sahkan</button>
+          <div class="table-actions">
+            ${hasProof ? `<button class="btn btn-outline btn-xs" data-view-proof="${p.id}"><i data-lucide="image"></i> Resit</button>` : ''}
+            <button class="btn btn-gradient btn-xs" data-quick-verify="${p.id}">Sahkan</button>
+          </div>
         </div>
       `;
     });
     urgentBks.slice(0, 4).forEach(b => {
+      const bkProof = payments.find(p => p.booking_id === b.id && isValidLogoUrl(p.proof_image_url));
       urgentHtml += `
         <div class="urgent-item">
           <div>
             <h4>Tempahan Menunggu: ${escapeHtml(b.service_name)}</h4>
             <p>${escapeHtml(b.customer_name)} • ${formatDateMY(b.booking_date)} (${escapeHtml(b.time_slot)})</p>
           </div>
-          <button class="btn btn-outline btn-xs" data-quick-approve="${b.id}">Sahkan Slot</button>
+          <div class="table-actions">
+            ${bkProof ? `<button class="btn btn-outline btn-xs" data-view-proof="${bkProof.id}"><i data-lucide="image"></i> Resit</button>` : ''}
+            <button class="btn btn-outline btn-xs" data-quick-approve="${b.id}">Sahkan Slot</button>
+          </div>
         </div>
       `;
     });
     $('admin-urgent-list').innerHTML = urgentHtml || '<p class="muted small">Tiada tindakan tertunggak bagi perniagaan ini.</p>';
 
+    $('admin-urgent-list').querySelectorAll('[data-view-proof]').forEach(btn => btn.addEventListener('click', () => {
+      const pay = payments.find(x => x.id === btn.dataset.viewProof);
+      if (pay) openProofViewerModal(pay);
+    }));
     $('admin-urgent-list').querySelectorAll('[data-quick-verify]').forEach(btn => btn.addEventListener('click', () => handleVerifyPayment(btn.dataset.quickVerify, 'disahkan')));
     $('admin-urgent-list').querySelectorAll('[data-quick-approve]').forEach(btn => btn.addEventListener('click', () => handleQuickStatusChange(btn.dataset.quickApprove, 'disahkan')));
 
@@ -1850,8 +2023,10 @@
       return;
     }
 
+    const allPays = state.adminData.payments || [];
     tbody.innerHTML = list.map(b => {
       const dpMeta = DEPOSIT_META[b.deposit_status] || { label: b.deposit_status, badge: 'badge-gray' };
+      const proofPay = allPays.find(p => p.booking_id === b.id && isValidLogoUrl(p.proof_image_url));
       return `
         <tr>
           <td>
@@ -1882,6 +2057,7 @@
           </td>
           <td>
             <div class="table-actions">
+              ${proofPay ? `<button class="btn btn-gradient btn-xs" data-adm-proof="${proofPay.id}" title="Lihat Bukti Resit Bayaran"><i data-lucide="image"></i></button>` : ''}
               <button class="btn btn-outline btn-xs" data-adm-edit="${b.id}" title="Urus Jadual"><i data-lucide="edit-3"></i></button>
               <button class="btn btn-outline btn-xs" data-adm-pay="${b.id}" title="Rekod Bayaran"><i data-lucide="wallet"></i></button>
               <button class="btn btn-wa-green btn-xs" data-adm-wa="${b.id}" title="WhatsApp"><i data-lucide="message-circle"></i></button>
@@ -1892,6 +2068,10 @@
       `;
     }).join('');
 
+    tbody.querySelectorAll('[data-adm-proof]').forEach(btn => btn.addEventListener('click', () => {
+      const pay = allPays.find(x => x.id === btn.dataset.admProof);
+      if (pay) openProofViewerModal(pay);
+    }));
     tbody.querySelectorAll('[data-inline-status]').forEach(sel => sel.addEventListener('change', () => handleQuickStatusChange(sel.dataset.inlineStatus, sel.value)));
     tbody.querySelectorAll('[data-adm-edit]').forEach(btn => btn.addEventListener('click', () => { const bk = state.adminData.bookings.find(x => x.id === btn.dataset.admEdit); if (bk) openEditBookingModal(bk, true); }));
     tbody.querySelectorAll('[data-adm-pay]').forEach(btn => btn.addEventListener('click', () => { const bk = state.adminData.bookings.find(x => x.id === btn.dataset.admPay); if (bk) openPaymentModal(bk, 'admin'); }));
@@ -1929,7 +2109,7 @@
     const filtered = state.adminPaymentStatusFilter === 'semua' ? payments : payments.filter(p => p.status === state.adminPaymentStatusFilter);
     const tbody = $('admin-payments-tbody');
     if (filtered.length === 0) {
-      tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:34px;" class="muted">Tiada rekod bayaran.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:34px;" class="muted">Tiada rekod bayaran.</td></tr>';
       refreshIcons();
       return;
     }
@@ -1937,12 +2117,20 @@
     const pMap = { menunggu_semakan: ['Menunggu Semakan', 'badge-amber'], disahkan: ['Disahkan', 'badge-green'], ditolak: ['Ditolak', 'badge-crimson'] };
     tbody.innerHTML = filtered.map(p => {
       const [lbl, cls] = pMap[p.status] || [p.status, 'badge-gray'];
+      const hasProof = isValidLogoUrl(p.proof_image_url);
       return `
         <tr>
           <td><div class="bk-code" style="display:inline-block;">${escapeHtml(p.booking_code)}</div><div class="small muted">${formatDateTimeMY(p.created_at)}</div></td>
           <td><strong>${escapeHtml(p.customer_name || '-')}</strong><div class="small muted">${escapeHtml(p.service_name || '-')}</div></td>
           <td><span class="badge badge-orange" style="text-transform:uppercase;">${escapeHtml(p.payment_type)}</span><div class="small muted" style="margin-top:4px;">${escapeHtml(p.method)}</div></td>
           <td><strong>${escapeHtml(p.receipt_no || p.reference_no || '-')}</strong>${p.reference_no && p.receipt_no && p.reference_no !== p.receipt_no ? `<div class="small muted">Ruj: ${escapeHtml(p.reference_no)}</div>` : ''}${p.notes ? `<div class="small muted">${escapeHtml(p.notes)}</div>` : ''}</td>
+          <td>
+            ${hasProof ? `
+              <button type="button" class="proof-table-btn" data-pay-proof="${p.id}" title="Klik untuk lihat gambar resit penuh">
+                <img src="${escapeHtml(p.proof_image_url)}" alt="Bukti Resit" />
+                <span>Lihat</span>
+              </button>` : '<span class="small muted">Tiada gambar</span>'}
+          </td>
           <td class="tabular"><strong>${formatRM(p.amount)}</strong></td>
           <td><span class="badge ${cls}">${lbl}</span></td>
           <td>
@@ -1956,9 +2144,57 @@
       `;
     }).join('');
 
+    tbody.querySelectorAll('[data-pay-proof]').forEach(btn => btn.addEventListener('click', () => {
+      const pay = payments.find(x => x.id === btn.dataset.payProof);
+      if (pay) openProofViewerModal(pay);
+    }));
     tbody.querySelectorAll('[data-verify-ok]').forEach(btn => btn.addEventListener('click', () => handleVerifyPayment(btn.dataset.verifyOk, 'disahkan')));
     tbody.querySelectorAll('[data-verify-no]').forEach(btn => btn.addEventListener('click', () => handleVerifyPayment(btn.dataset.verifyNo, 'ditolak')));
     refreshIcons();
+  }
+
+  function openProofViewerModal(p) {
+    if (!p) return;
+    const pMap = { menunggu_semakan: ['Menunggu Semakan', 'badge-amber'], disahkan: ['Disahkan', 'badge-green'], ditolak: ['Ditolak', 'badge-crimson'] };
+    const [lbl, cls] = pMap[p.status] || [p.status, 'badge-gray'];
+    $('proof-viewer-title').textContent = `Bukti Bayaran • ${p.booking_code}`;
+    $('proof-viewer-body').innerHTML = `
+      <div class="proof-viewer-meta">
+        <div><span>Pelanggan</span><strong>${escapeHtml(p.customer_name || '-')}</strong></div>
+        <div><span>Pakej</span><strong>${escapeHtml(p.service_name || '-')}</strong></div>
+        <div><span>Amaun</span><strong class="text-crimson tabular">${formatRM(p.amount)}</strong></div>
+        <div><span>Kaedah &amp; Status</span><strong>${escapeHtml(p.method)}</strong> <span class="badge ${cls}" style="margin-left:4px;">${lbl}</span></div>
+        <div><span>No. Resit / Rujukan</span><strong style="font-family:monospace;">${escapeHtml(p.receipt_no || p.reference_no || '-')}</strong></div>
+        <div><span>Masa Hantar</span><strong>${formatDateTimeMY(p.created_at)}</strong></div>
+      </div>
+      <div class="proof-viewer-stage">
+        ${isValidLogoUrl(p.proof_image_url)
+          ? `<img class="proof-viewer-img" src="${escapeHtml(p.proof_image_url)}" alt="Gambar Resit Pembayaran" />`
+          : '<p class="muted small">Tiada gambar resit dimuat naik.</p>'}
+      </div>
+      <div class="bk-btn-row mt-16" style="justify-content:space-between;">
+        <button type="button" class="btn btn-outline btn-sm" data-close-proof-modal>Tutup</button>
+        ${p.status === 'menunggu_semakan' ? `
+          <div class="bk-btn-row">
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-proof-reject"><i data-lucide="x-circle"></i> Tolak</button>
+            <button type="button" class="btn btn-gradient btn-sm" id="btn-proof-approve"><i data-lucide="check-circle"></i> Sahkan Bayaran</button>
+          </div>` : ''}
+      </div>
+    `;
+    const body = $('proof-viewer-body');
+    const closeBtn = body.querySelector('[data-close-proof-modal]');
+    if (closeBtn) closeBtn.addEventListener('click', () => closeModal('modal-proof-viewer'));
+    const appBtn = $('btn-proof-approve');
+    if (appBtn) appBtn.addEventListener('click', async () => {
+      closeModal('modal-proof-viewer');
+      await handleVerifyPayment(p.id, 'disahkan');
+    });
+    const rejBtn = $('btn-proof-reject');
+    if (rejBtn) rejBtn.addEventListener('click', async () => {
+      closeModal('modal-proof-viewer');
+      await handleVerifyPayment(p.id, 'ditolak');
+    });
+    openModal('modal-proof-viewer');
   }
 
   async function handleVerifyPayment(paymentId, decision) {
@@ -2083,7 +2319,7 @@
     grid.innerHTML = svcs.map(s => `
       <div class="service-card" style="${s.is_active ? '' : 'opacity:0.65;'}">
         <div class="svc-top-row">
-          <span class="svc-cat-tag ${s.category}">${escapeHtml(CATEGORY_META[s.category]?.label || s.category)}</span>
+          <span class="svc-cat-tag ${s.category}">${escapeHtml(getCategoryMeta(s.category).label)}</span>
           <span class="badge ${s.is_active ? 'badge-green' : 'badge-gray'}">${s.is_active ? 'Aktif' : 'Nyahaktif'}</span>
         </div>
         <h3>${escapeHtml(s.name)}</h3>
@@ -2142,7 +2378,7 @@
   function renderAdminSettingsTab() {
     const b = state.adminData.business;
     if (!b) return;
-    const cat = CATEGORY_META[b.category] || { icon: 'building-2' };
+    const cat = getCategoryMeta(b.category);
     setLogoUploaderState({
       previewId: 'set-logo-preview',
       removeBtnId: 'btn-set-logo-remove',
@@ -2153,7 +2389,7 @@
     });
     if ($('set-logo-file')) $('set-logo-file').value = '';
     $('set-biz-name').value = b.name || '';
-    $('set-biz-cat').value = b.category || 'salon';
+    populateCategorySelect('set-biz-cat', 'set-biz-cat-custom-wrap', 'set-biz-cat-custom', b.category || 'salon');
     $('set-tagline').value = b.tagline || '';
     $('set-desc').value = b.description || '';
     $('set-city').value = b.city || '';
@@ -2224,6 +2460,16 @@
     }
     $('pay-ref').value = '';
     $('pay-notes').value = '';
+    if ($('pay-proof-group')) {
+      $('pay-proof-group').classList.toggle('hidden', role === 'admin');
+    }
+    setProofUploaderState({
+      boxId: 'pay-proof-group',
+      previewId: 'pay-proof-preview',
+      removeBtnId: 'btn-pay-proof-remove',
+      dataInputId: 'pay-proof-data',
+      proofUrl: ''
+    });
     openModal('modal-payment');
   }
 
@@ -2256,7 +2502,7 @@
     const bizBankName = b.bank_name || bizObj.bank_name || '';
     const bizBankNo = b.bank_account_no || bizObj.bank_account_no || '';
     const bizBankHolder = b.bank_account_name || bizObj.bank_account_name || b.business_name || '';
-    const catIcon = (CATEGORY_META[b.category || bizObj.category] || { icon: 'building-2' }).icon;
+    const catIcon = getCategoryMeta(b.category || bizObj.category).icon;
     const issuedDate = formatDateTimeMY(b.created_at || new Date().toISOString());
 
     const qty = Math.max(1, Number(b.quantity || 1));
@@ -2471,7 +2717,64 @@
     $('btn-step2-prev').addEventListener('click', () => setBookingStep(1, false));
     $('btn-step2-next').addEventListener('click', () => setBookingStep(3, true));
     $('btn-step3-prev').addEventListener('click', () => setBookingStep(2, false));
-    document.querySelectorAll('input[name="dir-pay-mode"]').forEach(r => r.addEventListener('change', updateDirectPayModeUI));
+    $('btn-dir-proof-upload').addEventListener('click', () => $('dir-proof-file').click());
+    $('dir-proof-file').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressReceiptImage(file);
+        setProofUploaderState({
+          boxId: 'dir-proof-box',
+          previewId: 'dir-proof-preview',
+          removeBtnId: 'btn-dir-proof-remove',
+          dataInputId: 'dir-proof-data',
+          proofUrl: dataUrl
+        });
+        showToast('Gambar resit pembayaran berjaya dimuat naik!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+    $('btn-dir-proof-remove').addEventListener('click', () => {
+      setProofUploaderState({
+        boxId: 'dir-proof-box',
+        previewId: 'dir-proof-preview',
+        removeBtnId: 'btn-dir-proof-remove',
+        dataInputId: 'dir-proof-data',
+        proofUrl: ''
+      });
+    });
+    $('btn-pay-proof-upload').addEventListener('click', () => $('pay-proof-file').click());
+    $('pay-proof-file').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const dataUrl = await compressReceiptImage(file);
+        setProofUploaderState({
+          boxId: 'pay-proof-group',
+          previewId: 'pay-proof-preview',
+          removeBtnId: 'btn-pay-proof-remove',
+          dataInputId: 'pay-proof-data',
+          proofUrl: dataUrl
+        });
+        showToast('Gambar resit berjaya dipilih!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        e.target.value = '';
+      }
+    });
+    $('btn-pay-proof-remove').addEventListener('click', () => {
+      setProofUploaderState({
+        boxId: 'pay-proof-group',
+        previewId: 'pay-proof-preview',
+        removeBtnId: 'btn-pay-proof-remove',
+        dataInputId: 'pay-proof-data',
+        proofUrl: ''
+      });
+    });
     $('direct-booking-form').addEventListener('submit', handleDirectBookingSubmit);
 
     // Modals close
@@ -2620,14 +2923,27 @@
           await loadAdminDashboard(false);
           renderAdminHeaderAndTab();
         } else {
+          const proofUrl = ($('pay-proof-data').value || '').trim();
+          if (!proofUrl) {
+            const box = $('pay-proof-group');
+            if (box) {
+              box.classList.remove('error-pulse');
+              void box.offsetWidth;
+              box.classList.add('error-pulse');
+            }
+            showLoader(false);
+            showToast('Sila muat naik gambar resit pembayaran terlebih dahulu.', 'error');
+            return;
+          }
           await window.CloudAPI.submitCustomerPayment({
             bookingId: $('pay-booking-id').value,
             amount: Number($('pay-amount').value),
             method: $('pay-method').value,
             referenceNo: $('pay-ref').value.trim(),
-            notes: $('pay-notes').value.trim()
+            notes: $('pay-notes').value.trim(),
+            proofImageUrl: proofUrl
           });
-          showToast('Bukti bayaran dihantar kepada pemilik perniagaan!', 'success');
+          showToast('Bukti & gambar resit bayaran dihantar kepada pemilik perniagaan!', 'success');
           closeModal('modal-payment');
           await loadCustomerBookings(false);
         }
@@ -2715,6 +3031,14 @@
       finally { showLoader(false); }
     });
 
+    // Category "Lain-lain" custom input toggle
+    $('rb-biz-cat').addEventListener('change', () => {
+      toggleCustomCategoryInput('rb-biz-cat', 'rb-biz-cat-custom-wrap', 'rb-biz-cat-custom', true);
+    });
+    $('set-biz-cat').addEventListener('change', () => {
+      toggleCustomCategoryInput('set-biz-cat', 'set-biz-cat-custom-wrap', 'set-biz-cat-custom', true);
+    });
+
     // Business logo upload handlers (Admin Settings & Business Registration)
     $('btn-set-logo-upload').addEventListener('click', () => $('set-logo-file').click());
     $('set-logo-file').addEventListener('change', async (e) => {
@@ -2722,7 +3046,7 @@
       if (!file) return;
       try {
         const dataUrl = await compressLogoFile(file);
-        const cat = CATEGORY_META[$('set-biz-cat').value] || { icon: 'building-2' };
+        const cat = getCategoryMeta($('set-biz-cat').value);
         setLogoUploaderState({
           previewId: 'set-logo-preview',
           removeBtnId: 'btn-set-logo-remove',
@@ -2739,7 +3063,7 @@
       }
     });
     $('btn-set-logo-remove').addEventListener('click', () => {
-      const cat = CATEGORY_META[$('set-biz-cat').value] || { icon: 'building-2' };
+      const cat = getCategoryMeta($('set-biz-cat').value);
       setLogoUploaderState({
         previewId: 'set-logo-preview',
         removeBtnId: 'btn-set-logo-remove',
@@ -2784,12 +3108,20 @@
     // Admin Business Profile save
     $('admin-business-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      let resolvedCategory = 'salon';
+      try {
+        resolvedCategory = resolveCategoryValue('set-biz-cat', 'set-biz-cat-custom');
+      } catch (err) {
+        showToast(err.message, 'error');
+        if ($('set-biz-cat-custom')) $('set-biz-cat-custom').focus();
+        return;
+      }
       showLoader(true, 'Menyimpan profil perniagaan...');
       try {
         await window.CloudAPI.adminUpdateBusiness({
           id: state.adminData.business.id,
           name: $('set-biz-name').value.trim(),
-          category: $('set-biz-cat').value,
+          category: resolvedCategory,
           tagline: $('set-tagline').value.trim(),
           description: $('set-desc').value.trim(),
           city: $('set-city').value.trim(),

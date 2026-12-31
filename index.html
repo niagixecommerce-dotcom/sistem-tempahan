@@ -327,36 +327,19 @@
                     <div><small>Baki Hadir</small><strong class="tabular" id="dir-balance">RM 0.00</strong></div>
                   </div>
 
-                  <div class="pay-toggle-row mt-12">
-                    <label class="pay-choice active" id="dir-pay-opt-now">
-                      <input type="radio" name="dir-pay-mode" value="now" checked />
-                      <div>
-                        <strong>Bayar Deposit Sekarang</strong>
-                        <small>Masukkan rujukan DuitNow / FPX</small>
-                      </div>
-                    </label>
-                    <label class="pay-choice" id="dir-pay-opt-later">
-                      <input type="radio" name="dir-pay-mode" value="later" />
-                      <div>
-                        <strong>Bayar Kemudian</strong>
-                        <small>Tempah slot &amp; muat naik resit nanti</small>
-                      </div>
-                    </label>
-                  </div>
-
                   <div id="dir-pay-fields" class="form-row-3 mt-12">
                     <div class="form-group">
-                      <label for="dir-pay-method">Kaedah</label>
+                      <label for="dir-pay-method">Kaedah Bayaran</label>
                       <select id="dir-pay-method" class="select-input full">
                         <option value="DuitNow QR">DuitNow QR</option>
                         <option value="Pindahan Bank / FPX">Pindahan Bank / FPX</option>
-                        <option value="Tunai">Tunai di Kaunter</option>
                         <option value="Kad Debit/Kredit">Kad Debit/Kredit</option>
+                        <option value="Tunai">Tunai di Kaunter</option>
                       </select>
                     </div>
                     <div class="form-group">
-                      <label for="dir-pay-amount">Amaun (RM)</label>
-                      <input type="number" step="0.01" min="1" id="dir-pay-amount" />
+                      <label for="dir-pay-amount">Amaun Dibayar (RM)</label>
+                      <input type="number" step="0.01" min="1" id="dir-pay-amount" required />
                     </div>
                     <div class="form-group">
                       <label for="dir-pay-ref">No. Rujukan Bank (Opsyenal)</label>
@@ -364,8 +347,29 @@
                     </div>
                   </div>
 
+                  <!-- WAJIB MUAT NAIK GAMBAR RESIT PEMBAYARAN -->
+                  <div class="proof-upload-box mt-12" id="dir-proof-box">
+                    <div class="proof-thumb" id="dir-proof-preview">
+                      <i data-lucide="receipt"></i>
+                    </div>
+                    <div class="proof-upload-copy">
+                      <div class="proof-upload-title">Muat Naik Gambar Resit Pembayaran <span class="text-crimson">*Wajib</span></div>
+                      <p class="small muted">Muat naik tangkap layar / gambar resit DuitNow atau pindahan bank untuk semakan &amp; pengesahan Admin.</p>
+                      <div class="proof-upload-btns">
+                        <input type="file" id="dir-proof-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                        <input type="hidden" id="dir-proof-data" />
+                        <button type="button" class="btn btn-outline btn-xs" id="btn-dir-proof-upload">
+                          <i data-lucide="upload"></i> <span>Muat Naik Gambar Resit</span>
+                        </button>
+                        <button type="button" class="btn btn-danger-outline btn-xs hidden" id="btn-dir-proof-remove">
+                          <i data-lucide="trash-2"></i> <span>Buang</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
                   <p class="small muted mt-12" style="text-align:center;" id="dir-auth-hint">
-                    Tempahan akan disimpan di awan dan boleh dipantau dari mana-mana peranti.
+                    Tempahan akan disimpan di awan dan menunggu pengesahan Admin.
                   </p>
 
                   <div class="studio-step-footer">
@@ -712,7 +716,8 @@
                   <th>Tarikh &amp; Kod</th>
                   <th>Pelanggan &amp; Servis</th>
                   <th>Jenis &amp; Kaedah</th>
-                  <th>No. Rujukan</th>
+                  <th>No. Resit / Rujukan</th>
+                  <th>Bukti Resit</th>
                   <th>Amaun (RM)</th>
                   <th>Status</th>
                   <th>Pengesahan</th>
@@ -856,12 +861,31 @@
                 <div class="form-group">
                   <label for="set-biz-cat">Kategori Perniagaan</label>
                   <select id="set-biz-cat" class="select-input full">
-                    <option value="salon">Salon Rambut</option>
+                    <option value="salon">Salon Rambut &amp; Barbershop</option>
                     <option value="kecantikan">Pusat Kecantikan &amp; Spa</option>
-                    <option value="bengkel">Bengkel Kenderaan</option>
-                    <option value="homestay">Homestay &amp; Villa</option>
+                    <option value="bengkel">Bengkel Kenderaan &amp; Auto</option>
+                    <option value="homestay">Homestay, Chalet &amp; Villa</option>
+                    <option value="klinik">Klinik Perubatan &amp; Pergigian</option>
+                    <option value="fisioterapi">Fisioterapi, Bekam &amp; Rawatan Tradisional</option>
+                    <option value="fotografi">Studio Fotografi &amp; Videografi</option>
+                    <option value="cuci_kereta">Cuci Kereta &amp; Detailing</option>
+                    <option value="butik_pengantin">Butik Pengantin &amp; Andaman</option>
+                    <option value="katering">Katering, Restoran &amp; Tempahan Meja</option>
+                    <option value="tuisyen">Pusat Tuisyen, Kelas &amp; Latihan</option>
+                    <option value="sukan">Gelanggang Sukan &amp; Gimnasium</option>
+                    <option value="haiwan">Klinik &amp; Grooming Haiwan (Pet)</option>
+                    <option value="pembersihan">Servis Pembersihan Rumah &amp; Pejabat</option>
+                    <option value="aircond_elektrik">Servis Aircond, Elektrik &amp; Paip</option>
+                    <option value="guaman_konsultasi">Konsultasi, Guaman &amp; Kewangan</option>
+                    <option value="majlis_dewan">Sewaan Dewan, Khemah &amp; Acara</option>
+                    <option value="jahitan">Kedai Jahitan &amp; Butik Fesyen</option>
+                    <option value="lain_lain">Lain-lain (Nyatakan kategori sendiri)</option>
                   </select>
                 </div>
+              </div>
+              <div class="form-group hidden" id="set-biz-cat-custom-wrap">
+                <label for="set-biz-cat-custom">Nyatakan Kategori Perniagaan Anda</label>
+                <input type="text" id="set-biz-cat-custom" maxlength="80" placeholder="Cth: Sewa Kereta &amp; MPV, Dobi, Pelancongan..." />
               </div>
               <div class="form-group">
                 <label for="set-tagline">Slogan Ringkas</label>
@@ -1076,12 +1100,31 @@
             <div class="form-group">
               <label for="rb-biz-cat">Kategori Perniagaan</label>
               <select id="rb-biz-cat" class="select-input full" required>
-                <option value="salon">Salon Rambut</option>
+                <option value="salon">Salon Rambut &amp; Barbershop</option>
                 <option value="kecantikan">Pusat Kecantikan &amp; Spa</option>
-                <option value="bengkel">Bengkel Kenderaan</option>
-                <option value="homestay">Homestay &amp; Villa</option>
+                <option value="bengkel">Bengkel Kenderaan &amp; Auto</option>
+                <option value="homestay">Homestay, Chalet &amp; Villa</option>
+                <option value="klinik">Klinik Perubatan &amp; Pergigian</option>
+                <option value="fisioterapi">Fisioterapi, Bekam &amp; Rawatan Tradisional</option>
+                <option value="fotografi">Studio Fotografi &amp; Videografi</option>
+                <option value="cuci_kereta">Cuci Kereta &amp; Detailing</option>
+                <option value="butik_pengantin">Butik Pengantin &amp; Andaman</option>
+                <option value="katering">Katering, Restoran &amp; Tempahan Meja</option>
+                <option value="tuisyen">Pusat Tuisyen, Kelas &amp; Latihan</option>
+                <option value="sukan">Gelanggang Sukan &amp; Gimnasium</option>
+                <option value="haiwan">Klinik &amp; Grooming Haiwan (Pet)</option>
+                <option value="pembersihan">Servis Pembersihan Rumah &amp; Pejabat</option>
+                <option value="aircond_elektrik">Servis Aircond, Elektrik &amp; Paip</option>
+                <option value="guaman_konsultasi">Konsultasi, Guaman &amp; Kewangan</option>
+                <option value="majlis_dewan">Sewaan Dewan, Khemah &amp; Acara</option>
+                <option value="jahitan">Kedai Jahitan &amp; Butik Fesyen</option>
+                <option value="lain_lain">Lain-lain (Nyatakan kategori sendiri)</option>
               </select>
             </div>
+          </div>
+          <div class="form-group hidden" id="rb-biz-cat-custom-wrap">
+            <label for="rb-biz-cat-custom">Nyatakan Kategori Perniagaan Anda</label>
+            <input type="text" id="rb-biz-cat-custom" maxlength="80" placeholder="Cth: Sewa Kereta &amp; MPV, Dobi, Pelancongan..." />
           </div>
           <div class="form-row-3">
             <div class="form-group">
@@ -1235,6 +1278,25 @@
               <input type="text" id="pay-notes" placeholder="Contoh: Bayaran melalui DuitNow" />
             </div>
           </div>
+          <div class="proof-upload-box" id="pay-proof-group">
+            <div class="proof-thumb" id="pay-proof-preview">
+              <i data-lucide="receipt"></i>
+            </div>
+            <div class="proof-upload-copy">
+              <div class="proof-upload-title">Gambar Resit Pembayaran <span class="text-crimson">*Wajib</span></div>
+              <p class="small muted">Muat naik gambar resit bayaran untuk disemak oleh Admin.</p>
+              <div class="proof-upload-btns">
+                <input type="file" id="pay-proof-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+                <input type="hidden" id="pay-proof-data" />
+                <button type="button" class="btn btn-outline btn-xs" id="btn-pay-proof-upload">
+                  <i data-lucide="upload"></i> <span>Muat Naik Resit</span>
+                </button>
+                <button type="button" class="btn btn-danger-outline btn-xs hidden" id="btn-pay-proof-remove">
+                  <i data-lucide="trash-2"></i> <span>Buang</span>
+                </button>
+              </div>
+            </div>
+          </div>
           <button type="submit" class="btn btn-gradient full-width">
             <i data-lucide="check-circle-2"></i>
             <span id="pay-submit-label">Hantar Rekod Bayaran</span>
@@ -1365,6 +1427,18 @@
           </button>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: ADMIN PAYMENT PROOF IMAGE VIEWER -->
+  <div class="modal-backdrop hidden" id="modal-proof-viewer">
+    <div class="modal-card modal-md">
+      <div class="modal-wave-top compact">
+        <button class="modal-close-light" data-close-modal="modal-proof-viewer" aria-label="Tutup"><i data-lucide="x"></i></button>
+        <span class="section-kicker light">SEMAKAN BUKTI BAYARAN PELANGGAN</span>
+        <h3 id="proof-viewer-title">Gambar Resit Pembayaran</h3>
+      </div>
+      <div class="modal-body" id="proof-viewer-body"></div>
     </div>
   </div>
 

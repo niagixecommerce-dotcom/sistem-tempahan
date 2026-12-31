@@ -194,7 +194,8 @@
         p_pay_now: Boolean(payload.payNow),
         p_payment_method: payload.paymentMethod || 'DuitNow QR',
         p_payment_ref: payload.paymentRef || '',
-        p_payment_amount: Number(payload.paymentAmount || 0)
+        p_payment_amount: Number(payload.paymentAmount || 0),
+        p_proof_image_url: payload.proofImageUrl || ''
       });
     },
 
@@ -205,14 +206,15 @@
       });
     },
 
-    async submitCustomerPayment({ bookingId, amount, method, referenceNo, notes }) {
+    async submitCustomerPayment({ bookingId, amount, method, referenceNo, notes, proofImageUrl }) {
       return callRpc('bt_customer_submit_payment', {
         p_token: this.getToken(),
         p_booking_id: bookingId,
         p_amount: Number(amount),
         p_method: method,
         p_reference_no: referenceNo,
-        p_notes: notes || ''
+        p_notes: notes || '',
+        p_proof_image_url: proofImageUrl || ''
       });
     },
 
